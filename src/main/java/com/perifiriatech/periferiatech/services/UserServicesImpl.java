@@ -1,5 +1,9 @@
 package com.perifiriatech.periferiatech.services;
 
+import com.perifiriatech.periferiatech.dto.CreateUserRequestDto;
+import com.perifiriatech.periferiatech.dto.UpdateUserDTO;
+import com.perifiriatech.periferiatech.dto.UserResponseDto;
+import com.perifiriatech.periferiatech.models.Role;
 import com.perifiriatech.periferiatech.models.User;
 import com.perifiriatech.periferiatech.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,19 +29,39 @@ public class UserServicesImpl implements UserServices {
     }
 
     @Override
-    public User createUser(User user) {
-        return userRepository.save(user);
+    public UserResponseDto createUser(CreateUserRequestDto createUserRequestDto) {
+
+        User user = new User();
+        user.setRole(Role.ROLE_USER);
+        user.setActive(true);
+        user.setUsername(createUserRequestDto.getUsername());
+        user.setEmail(createUserRequestDto.getEmail());
+        user.setPassword(createUserRequestDto.getPassword());
+
+
+
+        User savedUser = userRepository.save(user);
+
+        return UserResponseDto.builder()
+                .username(savedUser.getUsername())
+                .email(savedUser.getEmail())
+                .createdAt(savedUser.getCreatedAt())
+                .updatedAt(savedUser.getUpdatedAt())
+                .build();
     }
 
     @Override
-    public User updateUser(User user, Long id) {
+    public UserResponseDto updateUser(UpdateUserDTO updateUserDTO, Long id) {
         User getUser = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        getUser.setUsername(user.getUsername());
-        getUser.setPassword(user.getPassword());
-        getUser.setEmail(user.getEmail());
-        getUser.setActive(user.isActive());
-        return userRepository.save(getUser);
+        getUser.setUsername(updateUserDTO.getUsername());
+        userRepository.save(getUser);
+        return UserResponseDto.builder()
+                .username(getUser.getUsername())
+                .email(getUser.getEmail())
+                .createdAt(getUser.getCreatedAt())
+                .updatedAt(getUser.getUpdatedAt())
+                .build();
     }
 
     @Override

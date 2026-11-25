@@ -16,7 +16,7 @@ public class User {
     private Long id;
     @Column(unique = true,  nullable = false)
     private String username;
-    @Column(unique = true,  nullable = false)
+    @Column(nullable = false, unique = false)
     private String password;
     @Column(nullable = false)
     private String email;
@@ -29,6 +29,7 @@ public class User {
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
 
     @PrePersist
     protected void onCreate() {

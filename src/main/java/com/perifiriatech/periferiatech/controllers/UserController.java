@@ -1,5 +1,8 @@
 package com.perifiriatech.periferiatech.controllers;
 
+import com.perifiriatech.periferiatech.dto.CreateUserRequestDto;
+import com.perifiriatech.periferiatech.dto.UpdateUserDTO;
+import com.perifiriatech.periferiatech.dto.UserResponseDto;
 import com.perifiriatech.periferiatech.models.User;
 import com.perifiriatech.periferiatech.services.UserServicesImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,14 +24,14 @@ public class UserController {
 
     @PostMapping()
     @ResponseStatus(HttpStatus.OK)
-    public User createUser(@RequestBody User user) {
-        return userServices.createUser(user);
+    public UserResponseDto createUser(@RequestBody CreateUserRequestDto createUserRequestDto) {
+        return userServices.createUser(createUserRequestDto);
     }
 
     @PutMapping("/{userId}")
     @ResponseStatus(HttpStatus.OK)
-    public User updateUser(@RequestBody User user, @PathVariable Long userId) {
-        return userServices.updateUser(user, userId);
+    public UserResponseDto updateUser(@RequestBody UpdateUserDTO updateUserDTO, @PathVariable Long userId) {
+        return userServices.updateUser(updateUserDTO, userId);
     }
 
     @DeleteMapping("/{userId}")
