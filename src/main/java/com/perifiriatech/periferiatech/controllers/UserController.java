@@ -5,6 +5,7 @@ import com.perifiriatech.periferiatech.dto.UpdateUserDTO;
 import com.perifiriatech.periferiatech.dto.UserResponseDto;
 import com.perifiriatech.periferiatech.models.User;
 import com.perifiriatech.periferiatech.services.UserServicesImpl;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +25,7 @@ public class UserController {
 
     @PostMapping()
     @ResponseStatus(HttpStatus.OK)
-    public UserResponseDto createUser(@RequestBody CreateUserRequestDto createUserRequestDto) {
+    public UserResponseDto createUser(@Valid @RequestBody CreateUserRequestDto createUserRequestDto) {
         return userServices.createUser(createUserRequestDto);
     }
 

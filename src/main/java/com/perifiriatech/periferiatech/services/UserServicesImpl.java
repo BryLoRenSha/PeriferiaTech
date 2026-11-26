@@ -8,6 +8,7 @@ import com.perifiriatech.periferiatech.models.User;
 import com.perifiriatech.periferiatech.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -17,7 +18,9 @@ import java.util.List;
 public class UserServicesImpl implements UserServices {
 
     @Autowired
-    UserRepository userRepository;
+    private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public List<User> findByName(String name) {
@@ -36,7 +39,7 @@ public class UserServicesImpl implements UserServices {
         user.setActive(true);
         user.setUsername(createUserRequestDto.getUsername());
         user.setEmail(createUserRequestDto.getEmail());
-        user.setPassword(createUserRequestDto.getPassword());
+        user.setPassword(passwordEncoder.encode(createUserRequestDto.getPassword()));
 
 
 
