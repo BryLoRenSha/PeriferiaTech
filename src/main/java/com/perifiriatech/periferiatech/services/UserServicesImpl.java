@@ -1,11 +1,10 @@
 package com.perifiriatech.periferiatech.services;
 
-import com.perifiriatech.periferiatech.dto.CreateUserRequestDto;
-import com.perifiriatech.periferiatech.dto.UpdateUserDTO;
-import com.perifiriatech.periferiatech.dto.UserResponseDto;
+import com.perifiriatech.periferiatech.dto.*;
 import com.perifiriatech.periferiatech.models.Role;
 import com.perifiriatech.periferiatech.models.User;
 import com.perifiriatech.periferiatech.repositories.UserRepository;
+import com.perifiriatech.periferiatech.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,9 +23,9 @@ public class UserServicesImpl implements UserServices {
 
     @Override
     public List<User> findByName(String name) {
-        if(name != null && !name.isBlank()) {
+        if (name != null && !name.isBlank()) {
             return userRepository.findByUsernameContaining(name);
-        }else {
+        } else {
             return userRepository.findAll();
         }
     }
@@ -35,12 +34,17 @@ public class UserServicesImpl implements UserServices {
     public UserResponseDto createUser(CreateUserRequestDto createUserRequestDto) {
 
         User user = new User();
-        user.setRole(Role.ROLE_USER);
+
+        if (createUserRequestDto.getRole() == null) {
+            user.setRole(Role.ROLE_USER);
+        }
+
         user.setActive(true);
         user.setUsername(createUserRequestDto.getUsername());
         user.setEmail(createUserRequestDto.getEmail());
         user.setPassword(passwordEncoder.encode(createUserRequestDto.getPassword()));
 
+        user.setRole(createUserRequestDto.getRole());
 
 
         User savedUser = userRepository.save(user);
@@ -71,4 +75,6 @@ public class UserServicesImpl implements UserServices {
     public void deleteById(Long id) {
         userRepository.deleteById(id);
     }
+
+
 }

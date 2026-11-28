@@ -1,9 +1,7 @@
 package com.perifiriatech.periferiatech.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import com.perifiriatech.periferiatech.models.Role;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 @Data
@@ -22,4 +20,7 @@ public class CreateUserRequestDto {
     @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$",
             message = "La contraseña debe contener al menos una letra minúscula, una mayúscula y un número")
     private String password;
+
+    @NotNull
+    private Role role;
 }
