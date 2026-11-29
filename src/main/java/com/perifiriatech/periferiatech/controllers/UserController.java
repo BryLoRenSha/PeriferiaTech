@@ -4,8 +4,7 @@ import com.perifiriatech.periferiatech.dto.CreateUserRequestDto;
 import com.perifiriatech.periferiatech.dto.UpdateUserDTO;
 import com.perifiriatech.periferiatech.dto.UserResponseDto;
 import com.perifiriatech.periferiatech.models.User;
-import com.perifiriatech.periferiatech.services.UserServicesImpl;
-import jakarta.validation.Valid;
+import com.perifiriatech.periferiatech.services.UserServices;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +15,7 @@ import java.util.List;
 @RequestMapping("/api/users")
 public class UserController {
     @Autowired
-    UserServicesImpl userServices;
+    private UserServices userServices;
 
     @GetMapping()
     public List<User> findAll( @RequestParam(required = false) String name) {

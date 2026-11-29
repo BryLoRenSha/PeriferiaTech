@@ -5,7 +5,7 @@ import com.perifiriatech.periferiatech.models.Product;
 
 import java.util.List;
 
-public interface ProductServices {
+public interface ProductService {
     List<Product> findAllProducts(String name);
 
     List <ProductResponseDTO> findAllProductsUser(String name);
