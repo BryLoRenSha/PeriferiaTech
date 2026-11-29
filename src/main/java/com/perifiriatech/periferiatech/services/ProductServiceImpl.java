@@ -1,5 +1,6 @@
 package com.perifiriatech.periferiatech.services;
 
+import com.perifiriatech.periferiatech.dto.ProductResponseDTO;
 import com.perifiriatech.periferiatech.models.Product;
 import com.perifiriatech.periferiatech.repositories.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,13 +8,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ProductServiceImpl implements  ProductServices {
     @Autowired
     ProductRepository productRepository;
-    public ProductServiceImpl(ProductRepository productRepository) {}
     @Override
     public List<Product> findAllProducts(String name) {
         if(name != null && !name.isBlank()){
@@ -21,6 +22,29 @@ public class ProductServiceImpl implements  ProductServices {
         }else {
             return productRepository.findAll();
         }
+    }
+
+    @Override
+    public List<ProductResponseDTO> findAllProductsUser(String name) {
+        List<Product> products = new ArrayList<>();
+
+        if(name != null && !name.isBlank()){
+            products =  productRepository.findByNameContainingIgnoreCase(name);
+
+        }else {
+            products =  productRepository.findAll();
+        }
+        return products.stream()
+                .map(product -> ProductResponseDTO.builder()
+                        .name(product.getName())
+                        .description(product.getDescription())
+                        .price(product.getPrice())
+                        .quantity(product.getQuantity())
+                        .image(product.getImg())
+                        .active(product.isActive())
+                        .build())
+                .toList();
+
     }
 
     @Override

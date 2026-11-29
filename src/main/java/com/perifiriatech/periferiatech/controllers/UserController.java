@@ -19,19 +19,19 @@ public class UserController {
     UserServicesImpl userServices;
 
     @GetMapping()
-    public List<User> findAll(@RequestParam(required = false) String name) {
+    public List<User> findAll( @RequestParam(required = false) String name) {
         return userServices.findByName(name);
     }
 
     @PostMapping()
     @ResponseStatus(HttpStatus.OK)
-    public UserResponseDto createUser(@Valid @RequestBody CreateUserRequestDto createUserRequestDto) {
+    public UserResponseDto createUser( @RequestBody CreateUserRequestDto createUserRequestDto) {
         return userServices.createUser(createUserRequestDto);
     }
 
     @PutMapping("/{userId}")
     @ResponseStatus(HttpStatus.OK)
-    public UserResponseDto updateUser(@RequestBody UpdateUserDTO updateUserDTO, @PathVariable Long userId) {
+    public UserResponseDto updateUser( @RequestBody UpdateUserDTO updateUserDTO, @PathVariable Long userId) {
         return userServices.updateUser(updateUserDTO, userId);
     }
 
