@@ -37,6 +37,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/api/user/products").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/admin/image").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/api/admin/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/admin/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE,"/api/admin/products/**").hasRole("ADMIN")

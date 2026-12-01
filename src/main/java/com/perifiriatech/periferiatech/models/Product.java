@@ -1,19 +1,18 @@
 package com.perifiriatech.periferiatech.models;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,8 +28,8 @@ public class Product {
     private BigDecimal price;
     @Column(nullable = false)
     private Integer quantity;
-    @Column(nullable = false,  length = 500)
-    private String img;
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "product", orphanRemoval = true)
+    private List<ImageProduct> images = new ArrayList<>();
     @Column(nullable = false)
     private boolean active;
 
