@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/user/product")
+@RequestMapping("/api/user/products")
 public class UserProductController {
 
     @Autowired
