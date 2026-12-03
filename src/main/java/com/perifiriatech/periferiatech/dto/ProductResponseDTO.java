@@ -4,6 +4,7 @@ import com.perifiriatech.periferiatech.models.ProductCategory;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -16,6 +17,6 @@ public class ProductResponseDTO {
     private ProductCategory category;
     private BigDecimal price;
     private Integer quantity;
-    private String image;
+    private List<String> images;
     private boolean active;
 }

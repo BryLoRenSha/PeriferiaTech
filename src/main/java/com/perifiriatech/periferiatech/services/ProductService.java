@@ -1,18 +1,20 @@
 package com.perifiriatech.periferiatech.services;
 
+import com.perifiriatech.periferiatech.dto.AdminProductResponseDTO;
+import com.perifiriatech.periferiatech.dto.AdminRequestDTO;
 import com.perifiriatech.periferiatech.dto.ProductResponseDTO;
 import com.perifiriatech.periferiatech.models.Product;
 
 import java.util.List;
 
 public interface ProductService {
-    List<Product> findAllProducts(String name);
+    List<AdminProductResponseDTO> findAllProducts(String name);
 
     List <ProductResponseDTO> findAllProductsUser(String name);
 
-    Product createProduct(Product product);
+    AdminProductResponseDTO createProduct(AdminRequestDTO adminRequestDTO);
 
-    Product updateProduct(Product product, Long id);
+    AdminProductResponseDTO updateProduct(AdminRequestDTO adminRequestDTO, Long id);
 
     void deleteProduct(Long id);
 

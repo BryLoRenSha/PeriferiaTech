@@ -1,5 +1,13 @@
 package com.perifiriatech.periferiatech.dto;
 
-public record ImageUploadResponseDTO(String url, String publicId) {
+import lombok.*;
 
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ImageUploadResponseDTO {
+    private String url;
+    private String publicId;
 }

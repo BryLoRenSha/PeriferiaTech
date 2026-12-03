@@ -26,7 +26,4 @@ public class ImageProduct {
     @JoinColumn(name = "product_id")
     private Product product;
 
-
-
-
 }

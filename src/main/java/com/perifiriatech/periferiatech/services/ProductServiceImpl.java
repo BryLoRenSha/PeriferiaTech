@@ -1,6 +1,10 @@
 package com.perifiriatech.periferiatech.services;
 
+import com.perifiriatech.periferiatech.dto.AdminProductResponseDTO;
+import com.perifiriatech.periferiatech.dto.AdminRequestDTO;
+import com.perifiriatech.periferiatech.dto.ImageUploadResponseDTO;
 import com.perifiriatech.periferiatech.dto.ProductResponseDTO;
+import com.perifiriatech.periferiatech.models.ImageProduct;
 import com.perifiriatech.periferiatech.models.Product;
 import com.perifiriatech.periferiatech.repositories.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,32 +19,52 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
     @Autowired
     ProductRepository productRepository;
+
     @Override
-    public List<Product> findAllProducts(String name) {
-        if(name != null && !name.isBlank()){
-            return productRepository.findByNameContainingIgnoreCase(name);
-        }else {
-            return productRepository.findAll();
+    public List<AdminProductResponseDTO> findAllProducts(String name) {
+        List<Product> products = new ArrayList<>();
+        if (name != null && !name.isBlank()) {
+            products = productRepository.findByNameContainingIgnoreCase(name);
+        } else {
+            products = productRepository.findAll();
         }
+        return products.stream().map(
+                p -> AdminProductResponseDTO.builder()
+                        .id(p.getId())
+                        .images(p.getImages().stream().map(i -> ImageUploadResponseDTO.builder().url(i.getUrl()).publicId(i.getPublicId()).build()).toList())
+                        .name(p.getName())
+                        .description(p.getDescription())
+                        .price(p.getPrice())
+                        .quantity(p.getQuantity())
+                        .productCategory(p.getCategory())
+                        .active(p.isActive())
+                        .createdAt(p.getCreatedAt())
+                        .updatedAt(p.getUpdatedAt())
+                        .build()
+        ).toList();
+
     }
 
     @Override
     public List<ProductResponseDTO> findAllProductsUser(String name) {
+
         List<Product> products = new ArrayList<>();
 
-        if(name != null && !name.isBlank()){
-            products =  productRepository.findByNameContainingIgnoreCase(name);
+        if (name != null && !name.isBlank()) {
+            products = productRepository.findByNameContainingIgnoreCase(name);
 
-        }else {
-            products =  productRepository.findAll();
+        } else {
+            products = productRepository.findAll();
         }
+
         return products.stream()
                 .map(product -> ProductResponseDTO.builder()
                         .name(product.getName())
                         .description(product.getDescription())
                         .price(product.getPrice())
+                        .category(product.getCategory())
                         .quantity(product.getQuantity())
-                        .image(product.getImg())
+                        .images(product.getImages().stream().map(ImageProduct::getUrl).toList())
                         .active(product.isActive())
                         .build())
                 .toList();
@@ -48,24 +72,36 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Product createProduct(Product product) {
-        return productRepository.save(product);
+    public AdminProductResponseDTO createProduct(AdminRequestDTO adminRequestDTO) {
+        Product getProduct = new Product();
+        getProduct.setName(adminRequestDTO.getName());
+        getProduct.setDescription(adminRequestDTO.getDescription());
+        getProduct.setPrice(adminRequestDTO.getPrice());
+        getProduct.setQuantity(adminRequestDTO.getQuantity());
+        getProduct.setActive(adminRequestDTO.isActive());
+        getProduct.setCategory(adminRequestDTO.getCategory());
+        getProduct.getImages().clear();
+        imageToProduct(adminRequestDTO.getImages(), getProduct);
+
+        Product productSaver = productRepository.save(getProduct);
+        return toAdminResponse(productSaver, adminRequestDTO);
     }
 
     @Override
-    public Product updateProduct(Product product,  Long id) {
+    public AdminProductResponseDTO updateProduct(AdminRequestDTO adminRequestDTO, Long id) {
         Product getProduct = productRepository.findById(id)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        getProduct.setName(product.getName());
-        getProduct.setPrice(product.getPrice());
-        getProduct.setCategory(product.getCategory());
-        getProduct.setDescription(product.getDescription());
-        getProduct.setQuantity(product.getQuantity());
-        getProduct.setImg(product.getImg());
-        getProduct.setActive(product.isActive());
-
-        return productRepository.save(getProduct);
+        getProduct.setName(adminRequestDTO.getName());
+        getProduct.setPrice(adminRequestDTO.getPrice());
+        getProduct.setDescription(adminRequestDTO.getDescription());
+        getProduct.setQuantity(adminRequestDTO.getQuantity());
+        getProduct.setCategory(adminRequestDTO.getCategory());
+        getProduct.setActive(adminRequestDTO.isActive());
+        getProduct.getImages().clear();
+        imageToProduct(adminRequestDTO.getImages(), getProduct);
+        Product productSaver = productRepository.save(getProduct);
+        return toAdminResponse(productSaver, adminRequestDTO);
     }
 
     @Override
@@ -74,4 +110,35 @@ public class ProductServiceImpl implements ProductService {
     }
 
 
+    private void imageToProduct(List<ImageUploadResponseDTO> uploadResponseDTO, Product product) {
+        if (uploadResponseDTO == null) {
+            return;
+        } else {
+            for (ImageUploadResponseDTO imageUploadResponseDTO : uploadResponseDTO) {
+                ImageProduct imageProduct = new ImageProduct();
+                imageProduct.setUrl(imageUploadResponseDTO.getUrl());
+                imageProduct.setPublicId(imageUploadResponseDTO.getPublicId());
+                imageProduct.setProduct(product);
+                product.getImages().add(imageProduct);
+            }
+        }
+    }
+
+    public AdminProductResponseDTO toAdminResponse(Product product, AdminRequestDTO adminRequestDTO) {
+        return AdminProductResponseDTO.builder()
+                .id(product.getId())
+                .images(product.getImages().stream().map(i -> ImageUploadResponseDTO.builder().url(i.getUrl()).publicId(i.getPublicId()).build()).toList())
+                .name(product.getName())
+                .description(product.getDescription())
+                .price(product.getPrice())
+                .quantity(product.getQuantity())
+                .productCategory(product.getCategory())
+                .active(product.isActive())
+                .createdAt(product.getCreatedAt())
+                .updatedAt(product.getUpdatedAt())
+                .build();
+    }
+
 }
+
+
