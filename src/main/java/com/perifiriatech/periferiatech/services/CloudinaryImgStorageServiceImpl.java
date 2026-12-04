@@ -46,4 +46,13 @@ public class CloudinaryImgStorageServiceImpl implements ImgStorageService {
         }
 
     }
+
+    @Override
+    public void deleteImg(String publicId) {
+        try {
+            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+        }catch (IOException e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al eliminar imagen");
+        }
+    }
 }

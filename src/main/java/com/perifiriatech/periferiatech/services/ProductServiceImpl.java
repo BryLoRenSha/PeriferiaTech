@@ -7,18 +7,24 @@ import com.perifiriatech.periferiatech.dto.ProductResponseDTO;
 import com.perifiriatech.periferiatech.models.ImageProduct;
 import com.perifiriatech.periferiatech.models.Product;
 import com.perifiriatech.periferiatech.repositories.ProductRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 public class ProductServiceImpl implements ProductService {
     @Autowired
     ProductRepository productRepository;
+    @Autowired
+    ImgStorageService imgStorageService;
 
     @Override
     public List<AdminProductResponseDTO> findAllProducts(String name) {
@@ -47,15 +53,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductResponseDTO> findAllProductsUser(String name) {
-
         List<Product> products = new ArrayList<>();
 
         if (name != null && !name.isBlank()) {
-            products = productRepository.findByNameContainingIgnoreCase(name);
+            products = productRepository.findByActiveTrueAndNameContainingIgnoreCase(name);
 
         } else {
-            products = productRepository.findAll();
+            products = productRepository.findByActiveTrue();
         }
+
 
         return products.stream()
                 .map(product -> ProductResponseDTO.builder()
@@ -65,7 +71,6 @@ public class ProductServiceImpl implements ProductService {
                         .category(product.getCategory())
                         .quantity(product.getQuantity())
                         .images(product.getImages().stream().map(ImageProduct::getUrl).toList())
-                        .active(product.isActive())
                         .build())
                 .toList();
 
@@ -87,10 +92,13 @@ public class ProductServiceImpl implements ProductService {
         return toAdminResponse(productSaver, adminRequestDTO);
     }
 
+    @Transactional
     @Override
     public AdminProductResponseDTO updateProduct(AdminRequestDTO adminRequestDTO, Long id) {
         Product getProduct = productRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        List<String> viejas = getProduct.getImages().stream().map(ImageProduct::getPublicId).toList();
 
         getProduct.setName(adminRequestDTO.getName());
         getProduct.setPrice(adminRequestDTO.getPrice());
@@ -98,15 +106,37 @@ public class ProductServiceImpl implements ProductService {
         getProduct.setQuantity(adminRequestDTO.getQuantity());
         getProduct.setCategory(adminRequestDTO.getCategory());
         getProduct.setActive(adminRequestDTO.isActive());
+        List<String>nuevas = adminRequestDTO.getImages()==null?List.of():adminRequestDTO.getImages().stream().map(ImageUploadResponseDTO::getPublicId).toList();
         getProduct.getImages().clear();
         imageToProduct(adminRequestDTO.getImages(), getProduct);
         Product productSaver = productRepository.save(getProduct);
+        for (String vieja : viejas) {
+            if (!nuevas.contains(vieja)) {
+                try {
+                    imgStorageService.deleteImg(vieja);
+                }catch (Exception e) {
+                    log.warn("No se pudo eliminar la imagen {} de Cloudinary: {}", vieja, e.getMessage());
+                }
+            }
+        }
         return toAdminResponse(productSaver, adminRequestDTO);
     }
 
+    @Transactional
     @Override
     public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+        Product getProduct = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+
+        List<String> getPublicId = getProduct.getImages().stream().map(ImageProduct::getPublicId).toList();
+        productRepository.delete(getProduct);
+        for (String publicId : getPublicId) {
+            try {
+                imgStorageService.deleteImg(publicId);
+            } catch (Exception e) {
+                log.warn("No se pudo eliminar la imagen {} de Cloudinary: {}", publicId, e.getMessage());
+            }
+        }
     }
 
 

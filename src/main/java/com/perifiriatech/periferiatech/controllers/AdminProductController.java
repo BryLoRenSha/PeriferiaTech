@@ -4,6 +4,7 @@ import com.perifiriatech.periferiatech.dto.AdminProductResponseDTO;
 import com.perifiriatech.periferiatech.dto.AdminRequestDTO;
 import com.perifiriatech.periferiatech.models.Product;
 import com.perifiriatech.periferiatech.services.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class AdminProductController {
 
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminProductResponseDTO createProduct(@RequestBody AdminRequestDTO adminRequestDTO) {
+    public AdminProductResponseDTO createProduct(@Valid @RequestBody AdminRequestDTO adminRequestDTO) {
         return productService.createProduct(adminRequestDTO);
     }
 
@@ -31,7 +32,7 @@ public class AdminProductController {
 
     @PutMapping("/{productId}")
     @ResponseStatus(HttpStatus.OK)
-    public AdminProductResponseDTO updateProduct(@PathVariable Long productId, @RequestBody AdminRequestDTO adminRequestDTO) {
+    public AdminProductResponseDTO updateProduct(@Valid @PathVariable Long productId, @RequestBody AdminRequestDTO adminRequestDTO) {
         return productService.updateProduct(adminRequestDTO, productId);
     }
 

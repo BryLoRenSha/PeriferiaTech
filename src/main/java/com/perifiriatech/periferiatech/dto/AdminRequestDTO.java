@@ -20,18 +20,16 @@ public class AdminRequestDTO {
     private String name;
     @NotBlank(message = "la descripcion del producto es obligatorio")
     private String description;
-    @NotBlank(message = "la categoria es obligatoria")
+    @NotNull
     private ProductCategory category;
     @Positive
     @NotNull
     private BigDecimal price;
     @Positive
-    @NotBlank
-    private int quantity;
-    @Positive
-    @NotBlank
     @NotNull
-    @Size(min = 4, max = 6)
+    private int quantity;
+    @NotNull
+    @Size(min = 1, max = 6)
     private List<ImageUploadResponseDTO> images;
     private boolean active;
 }

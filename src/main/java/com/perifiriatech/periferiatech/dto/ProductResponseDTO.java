@@ -18,5 +18,4 @@ public class ProductResponseDTO {
     private BigDecimal price;
     private Integer quantity;
     private List<String> images;
-    private boolean active;
 }
