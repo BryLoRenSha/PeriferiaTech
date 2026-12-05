@@ -29,7 +29,7 @@ public class AdminRequestDTO {
     @NotNull
     private int quantity;
     @NotNull
-    @Size(min = 1, max = 6)
+    @Size(min = 4, max = 6, message = "Cada producto debe tener minimo 4 fotos")
     private List<ImageUploadResponseDTO> images;
     private boolean active;
 }

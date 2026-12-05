@@ -6,6 +6,7 @@ import com.perifiriatech.periferiatech.dto.ProductResponseDTO;
 import com.perifiriatech.periferiatech.models.Product;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductService {
     List<AdminProductResponseDTO> findAllProducts(String name);
@@ -16,6 +17,7 @@ public interface ProductService {
 
     AdminProductResponseDTO updateProduct(AdminRequestDTO adminRequestDTO, Long id);
 
+    ProductResponseDTO findProductByIdUser(Long id);
     void deleteProduct(Long id);
 
 }

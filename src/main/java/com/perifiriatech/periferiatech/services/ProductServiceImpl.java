@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -65,6 +66,7 @@ public class ProductServiceImpl implements ProductService {
 
         return products.stream()
                 .map(product -> ProductResponseDTO.builder()
+                        .id(product.getId())
                         .name(product.getName())
                         .description(product.getDescription())
                         .price(product.getPrice())
@@ -75,6 +77,22 @@ public class ProductServiceImpl implements ProductService {
                 .toList();
 
     }
+
+    @Override
+    public ProductResponseDTO findProductByIdUser(Long id) {
+         Product getProduct= productRepository.findByIdAndActiveTrue(id)
+                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND));
+         return ProductResponseDTO.builder()
+                 .id(getProduct.getId())
+                 .category(getProduct.getCategory())
+                 .description(getProduct.getDescription())
+                 .name(getProduct.getName())
+                 .price(getProduct.getPrice())
+                 .quantity(getProduct.getQuantity())
+                 .images(getProduct.getImages().stream().map(ImageProduct::getPublicId).toList())
+                 .build();
+    }
+
 
     @Override
     public AdminProductResponseDTO createProduct(AdminRequestDTO adminRequestDTO) {
@@ -106,7 +124,7 @@ public class ProductServiceImpl implements ProductService {
         getProduct.setQuantity(adminRequestDTO.getQuantity());
         getProduct.setCategory(adminRequestDTO.getCategory());
         getProduct.setActive(adminRequestDTO.isActive());
-        List<String>nuevas = adminRequestDTO.getImages()==null?List.of():adminRequestDTO.getImages().stream().map(ImageUploadResponseDTO::getPublicId).toList();
+        List<String> nuevas = adminRequestDTO.getImages() == null ? List.of() : adminRequestDTO.getImages().stream().map(ImageUploadResponseDTO::getPublicId).toList();
         getProduct.getImages().clear();
         imageToProduct(adminRequestDTO.getImages(), getProduct);
         Product productSaver = productRepository.save(getProduct);
@@ -114,13 +132,14 @@ public class ProductServiceImpl implements ProductService {
             if (!nuevas.contains(vieja)) {
                 try {
                     imgStorageService.deleteImg(vieja);
-                }catch (Exception e) {
+                } catch (Exception e) {
                     log.warn("No se pudo eliminar la imagen {} de Cloudinary: {}", vieja, e.getMessage());
                 }
             }
         }
         return toAdminResponse(productSaver, adminRequestDTO);
     }
+
 
     @Transactional
     @Override

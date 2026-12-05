@@ -21,4 +21,9 @@ public class UserProductController {
         return productService.findAllProductsUser(name);
     }
 
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ProductResponseDTO findProductsUser(@PathVariable Long id) {
+        return productService.findProductByIdUser(id);
+    }
 }
