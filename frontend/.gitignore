@@ -1,0 +1,24 @@
+# Dependencies & build
+node_modules
+dist
+dist-ssr
+*.local
+
+# Local env files (keep real WhatsApp number out of Git)
+.env
+.env.local
+.env.*.local
+
+# Logs & editor
+npm-debug.log*
+.DS_Store
+
+# Impeccable local machine overrides & ephemeral artifacts
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/hook.cache.json
+
+# Tool caches
+.atl/*.cache.json
