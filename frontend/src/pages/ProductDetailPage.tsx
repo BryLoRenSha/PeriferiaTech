@@ -1,0 +1,176 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ApiError, productsApi } from '../api/client';
+import { CATEGORY_LABELS, type ProductResponse } from '../api/types';
+import { Header } from '../components/Header';
+import { formatStock, formatUsd, isSoldOut } from '../lib/format';
+import { WHATSAPP_NUMBER, buildPurchaseMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+
+type DetailStatus = 'loading' | 'ready' | 'notfound' | 'error';
+
+export function ProductDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const productId = Number(id);
+  const [product, setProduct] = useState<ProductResponse | null>(null);
+  const [activeImage, setActiveImage] = useState(0);
+  const [status, setStatus] = useState<DetailStatus>('loading');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!Number.isInteger(productId) || productId <= 0) {
+      setStatus('notfound');
+      return;
+    }
+
+    const controller = new AbortController();
+    setStatus('loading');
+
+    productsApi
+      .get(productId, controller.signal)
+      .then((data) => {
+        setProduct(data);
+        setActiveImage(0);
+        setStatus('ready');
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        setStatus(error instanceof ApiError && error.status === 404 ? 'notfound' : 'error');
+      });
+
+    return () => controller.abort();
+  }, [productId, reloadKey]);
+
+  const whatsappUrl =
+    product && !isSoldOut(product.quantity)
+      ? buildWhatsAppUrl(
+          WHATSAPP_NUMBER,
+          buildPurchaseMessage(product.name, product.price),
+        )
+      : null;
+  const soldOut = product ? isSoldOut(product.quantity) : false;
+
+  return (
+    <>
+      <Header />
+
+      <main className="detail">
+        <Link className="back-link" to="/">
+          <span aria-hidden="true">←</span> Volver al catálogo
+        </Link>
+
+        {status === 'loading' && (
+          <p className="detail__status" role="status">
+            Cargando producto...
+          </p>
+        )}
+
+        {status === 'notfound' && (
+          <div className="state">
+            <h1 className="state__title">Producto no disponible</h1>
+            <p className="state__body">
+              Este periférico no existe o ya no está a la venta.
+            </p>
+            <Link className="button" to="/">
+              Ver el catálogo
+            </Link>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div className="state" role="alert">
+            <h1 className="state__title">No pudimos cargar el producto</h1>
+            <p className="state__body">Revisa tu conexión e intenta de nuevo.</p>
+            <button
+              className="button"
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {status === 'ready' && product && (
+          <div
+            className={`detail__layout${
+              product.images.length > 1 ? '' : ' detail__layout--single'
+            }${soldOut ? ' detail__layout--soldout' : ''}`}
+          >
+            <div className="gallery">
+              {product.images.length > 1 && (
+                <ul className="gallery__thumbs">
+                  {product.images.map((image, index) => (
+                    <li key={image}>
+                      <button
+                        type="button"
+                        className="gallery__thumb"
+                        aria-pressed={index === activeImage}
+                        aria-label={`Ver imagen ${index + 1} de ${product.name}`}
+                        onClick={() => setActiveImage(index)}
+                      >
+                        <img src={image} alt="" loading="lazy" decoding="async" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="gallery__main">
+                <img
+                  src={product.images[activeImage] ?? product.images[0]}
+                  alt={product.name}
+                  width={720}
+                  height={720}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </div>
+            </div>
+
+            <div className="detail__panel">
+              <span className="badge badge--category">
+                {CATEGORY_LABELS[product.category]}
+              </span>
+
+              <h1 className="detail__title">{product.name}</h1>
+              <p className="detail__desc">{product.description}</p>
+
+              <p className={`detail__price${soldOut ? ' detail__price--muted' : ''}`}>
+                <span>{formatUsd(product.price)}</span>
+                <span className="detail__price-currency">USD</span>
+              </p>
+
+              <p className={`detail__stock${soldOut ? ' detail__stock--soldout' : ''}`}>
+                {formatStock(product.quantity)}
+              </p>
+
+              {whatsappUrl ? (
+                <a
+                  className="buy-button"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Comprar
+                </a>
+              ) : (
+                <button className="buy-button" type="button" disabled>
+                  {soldOut ? 'Sin stock' : 'Comprar'}
+                </button>
+              )}
+
+              {!soldOut && !whatsappUrl && import.meta.env.DEV && (
+                <p className="detail__hint">
+                  Configura <code>VITE_WHATSAPP_NUMBER</code> para habilitar la
+                  compra por WhatsApp.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
