@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T14:40:00.000Z",
+  "title": "Design System: PeriferiaTech Catalog",
+  "extensions": {
+    "colorMeta": {
+      "chartreuse": {
+        "role": "primary",
+        "displayName": "Signal Chartreuse",
+        "canonical": "#E0FF4F",
+        "tonalRamp": [
+          "#1D2400",
+          "#3B4700",
+          "#5E7000",
+          "#8AA300",
+          "#B5D400",
+          "#D3F02A",
+          "#E8FF8F",
+          "#F6FFD1"
+        ]
+      },
+      "chartreuse-bright": {
+        "role": "primary",
+        "displayName": "Bloom Highlight",
+        "canonical": "#F0FF9C"
+      },
+      "chartreuse-deep": {
+        "role": "primary",
+        "displayName": "Pressed Chartreuse",
+        "canonical": "#C6E02F"
+      },
+      "gunmetal-950": {
+        "role": "neutral",
+        "displayName": "Bench Black",
+        "canonical": "#00181B"
+      },
+      "gunmetal-900": {
+        "role": "neutral",
+        "displayName": "Gun Metal",
+        "canonical": "#00272B",
+        "tonalRamp": [
+          "#001417",
+          "#00272B",
+          "#00343A",
+          "#00454E",
+          "#00626F",
+          "#3C8490",
+          "#8FB4BB",
+          "#DCE9EC"
+        ]
+      },
+      "gunmetal-850": {
+        "role": "neutral",
+        "displayName": "Bench Panel",
+        "canonical": "#003035"
+      },
+      "gunmetal-800": {
+        "role": "neutral",
+        "displayName": "Bench Panel High",
+        "canonical": "#00343A"
+      },
+      "gunmetal-700": {
+        "role": "neutral",
+        "displayName": "Bench Edge",
+        "canonical": "#00454E"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Cool Ink",
+        "canonical": "#EEF5F2",
+        "tonalRamp": [
+          "#101A18",
+          "#243430",
+          "#3E524E",
+          "#5F7570",
+          "#879B96",
+          "#B4C4C0",
+          "#D9E3E0",
+          "#EEF5F2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#9DB3AE"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#7C938E"
+      }
+    },
+    "shadows": {
+      "cardRest": {
+        "value": "0 22px 46px rgba(0, 0, 0, 0.38)",
+        "use": "Ambient grounding under each product card"
+      },
+      "cardHover": {
+        "value": "0 0 0 1px rgba(224, 255, 79, 0.34), 0 0 30px rgba(224, 255, 79, 0.28)",
+        "use": "Chartreuse bloom on hover or keyboard focus"
+      },
+      "mediaDrop": {
+        "value": "drop-shadow(0 18px 22px rgba(0, 0, 0, 0.42))",
+        "use": "Lifts the product photo off the card surface"
+      },
+      "galleryBloom": {
+        "value": "0 0 40px rgba(224, 255, 79, 0.16)",
+        "use": "Main detail image frame"
+      },
+      "soldoutHover": {
+        "value": "0 0 26px rgba(238, 245, 242, 0.14), 0 22px 46px rgba(0, 0, 0, 0.38)",
+        "use": "Neutral bloom replacing chartreuse on sold-out cards"
+      }
+    },
+    "motion": {
+      "ease": {
+        "out": "cubic-bezier(0.22, 0.61, 0.36, 1)"
+      },
+      "duration": {
+        "fast": "160ms",
+        "base": "240ms"
+      },
+      "reducedMotion": "All transitions and animations collapse to 0.01ms under prefers-reduced-motion: reduce"
+    },
+    "breakpoints": {
+      "detailCollapse": "1024px",
+      "headerWrap": "760px"
+    },
+    "layout": {
+      "pageMax": "1440px",
+      "pageGutter": "clamp(20px, 5.6vw, 80px)",
+      "gridTemplate": "repeat(auto-fill, minmax(min(100%, 250px), 1fr))",
+      "gridGap": "clamp(18px, 2.4vw, 34px)",
+      "detailGrid": "104px minmax(0, 0.86fr) minmax(0, 1fr)"
+    },
+    "components": {
+      "product-card": {
+        "html": "<li class=\"card-item\"><article class=\"card\"><div class=\"card__badges\"><span class=\"badge badge--category\">RATONES</span></div><img class=\"card__media\" src=\"...\" alt=\"Mouse VXE Dragonfly R1\" /><h2 class=\"card__title\"><a class=\"card__link\" href=\"/productos/1\">Mouse VXE Dragonfly R1</a></h2><p class=\"card__desc\">Sensor PAW3395 ultraligero de 49 g.</p><div class=\"card__footer\"><p class=\"card__price\"><span class=\"card__price-value\">$45.90</span><span class=\"card__price-currency\">USD</span></p><span class=\"card__cta\" aria-hidden=\"true\">Ver detalle</span></div></article></li>",
+        "css": ".card { position: relative; display: flex; flex-direction: column; padding: clamp(16px, 1.6vw, 22px); border: 1px solid rgba(224,255,79,.16); border-radius: 16px; background: linear-gradient(180deg,#003238 0%,#00242a 100%); transition: border-color 240ms cubic-bezier(.22,.61,.36,1), box-shadow 240ms cubic-bezier(.22,.61,.36,1), transform 240ms cubic-bezier(.22,.61,.36,1); } .card:has(.card__link:hover) { border-color: rgba(224,255,79,.55); box-shadow: 0 0 0 1px rgba(224,255,79,.34), 0 0 30px rgba(224,255,79,.28), 0 22px 46px rgba(0,0,0,.38); transform: translateY(-3px); } .card__link::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }"
+      },
+      "badge-category": {
+        "html": "<span class=\"badge badge--category\">AUDÍFONOS</span>",
+        "css": ".badge { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .06em; line-height: 1; text-transform: uppercase; } .badge--category { background: #e0ff4f; color: #00272b; }"
+      },
+      "buy-button": {
+        "html": "<a class=\"buy-button\" href=\"https://wa.me/...\">Comprar</a>",
+        "css": ".buy-button { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 14px 28px; border-radius: 999px; background: #e0ff4f; color: #00272b; font-size: 19px; font-weight: 700; transition: box-shadow 240ms cubic-bezier(.22,.61,.36,1), transform 240ms cubic-bezier(.22,.61,.36,1); } .buy-button:hover { box-shadow: 0 0 32px rgba(224,255,79,.45); transform: translateY(-1px); } .buy-button:disabled { background: rgba(238,245,242,.14); color: #7c938e; cursor: not-allowed; box-shadow: none; transform: none; }"
+      },
+      "search-input": {
+        "html": "<form class=\"search\" role=\"search\"><label class=\"visually-hidden\" for=\"catalog-search\">Buscar periféricos</label><input id=\"catalog-search\" class=\"search__input\" type=\"search\" placeholder=\"Buscar periféricos...\" /></form>",
+        "css": ".search__input { width: 100%; min-height: 50px; padding: 12px 48px 12px 20px; border: 1px solid rgba(238,245,242,.12); border-radius: 999px; background: rgba(0,24,27,.42); font-size: 15px; } .search__input::placeholder { color: #7c938e; }"
+      },
+      "category-select": {
+        "html": "<select id=\"category-filter\" class=\"select__control\"><option value=\"TODOS\">Categorías: Todos</option></select>",
+        "css": ".select__control { appearance: none; min-height: 50px; padding: 12px 46px 12px 22px; border: 1px solid rgba(238,245,242,.12); border-radius: 999px; background: rgba(0,24,27,.42); color: #eef5f2; font-size: 15px; cursor: pointer; }"
+      }
+    },
+    "narrative": {
+      "northStar": "Precision Lit Bench",
+      "overview": "Peripherals are staged on a deep gun-metal bench, lit from above, with one high-voltage chartreuse signal marking everything actionable. Surfaces are near-flat and layered by tonal value rather than heavy shadow; motion is limited to a soft chartreuse bloom that answers the pointer. Out-of-stock products lose their color entirely so the eye never mistakes them for a purchase option.",
+      "keyCharacteristics": [
+        "One accent only (chartreuse), used for category, price, and primary action.",
+        "Tonal layering over shadow: depth comes from four gun-metal steps.",
+        "Photos float on the card surface, no white product tiles.",
+        "Grayscale is the sold-out language, on the card and on the detail gallery."
+      ]
+    }
+  }
+}
