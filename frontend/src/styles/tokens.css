@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --gunmetal-950: #00181b;
+  --gunmetal-900: #00272b;
+  --gunmetal-850: #003035;
+  --gunmetal-800: #00343a;
+  --gunmetal-700: #00454e;
+
+  /* Accent */
+  --chartreuse: #e0ff4f;
+  --chartreuse-bright: #f0ff9c;
+  --chartreuse-deep: #c6e02f;
+
+  /* Ink */
+  --ink: #eef5f2;
+  --ink-muted: #9db3ae;
+  --ink-faint: #7c938e;
+
+  /* Lines & depth */
+  --line: rgba(224, 255, 79, 0.16);
+  --line-soft: rgba(238, 245, 242, 0.12);
+  --line-strong: rgba(224, 255, 79, 0.55);
+  --surface-card: linear-gradient(180deg, #003238 0%, #00242a 100%);
+  --surface-panel: linear-gradient(180deg, #00343a 0%, #00292d 100%);
+  --glow-chartreuse: 0 0 0 1px rgba(224, 255, 79, 0.34),
+    0 0 30px rgba(224, 255, 79, 0.28);
+  --shadow-card: 0 22px 46px rgba(0, 0, 0, 0.38);
+
+  /* Geometry */
+  --radius-card: 16px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --page-max: 1440px;
+  --page-gutter: clamp(20px, 5.6vw, 80px);
+
+  /* Type */
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --step-title: clamp(34px, 4.4vw, 54px);
+  --step-detail-title: clamp(28px, 3vw, 42px);
+  --step-card-title: 20px;
+  --step-body: 16px;
+  --step-small: 14px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+}
