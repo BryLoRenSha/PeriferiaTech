@@ -40,6 +40,7 @@ Read only the sections the current work needs:
 - **Pricing**: Numeric values represent US Dollars (`USD`) with 2 decimals (note: `API.md` §10 still shows a legacy `COP` example snippet; format prices in `USD`).
 - **Detail `404`**: `GET /api/user/products/{id}` returns `404` if the product does not exist or has `active = false` (Spring default error body, not `ErrorResponseDTO`).
 - **Admin auth failures are `403`**: a missing or invalid token returns `403` with an empty body, and a valid non-admin token returns `403` with `ErrorResponseDTO`. Drive logout and redirect from the status code, never from the body.
+- **Login failures are `403` too (not the documented `401`)**: the running backend answers `POST /api/auth/login` with `403` and an empty body when the username or password is wrong, while `API.md` §2 documents `401`. Treat `401` and `403` identically on the login screen; the contract should be corrected or the endpoint aligned.
 - **No admin detail route**: there is no `GET /api/admin/products/{id}`; the edit screen resolves the product from the admin list (ADR-013).
 - **Create/update bodies are `AdminRequestDTO`**: `active` must always be sent, and update is a full replacement, so keep the `publicId` of images that stay and let the backend delete the removed ones.
 

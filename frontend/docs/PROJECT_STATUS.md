@@ -30,8 +30,12 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 - `npx vite build` → success (`dist/` ≈ 297 kB JS / 92.9 kB gzip, 24 kB CSS).
 - Phase 1 visual pass: screenshots at 1376×768 and 390×844 against
   `.impeccable/mocks/comp-1.jpg` and `ref/detalle.jpg`.
-- Phase 2 has **no** rendered screenshot pass yet: the admin surface is covered
-  by tests only and still needs a visual review against the live API.
+- Phase 2 live pass (backend on `:8080`, Vite on `:5173`): login with a real
+  `ROLE_ADMIN` account → `200` + JWT, `GET /api/admin/products` with that token →
+  `200` with 4 products, garbage token → `403`, and the owner exercised the
+  browser flow end to end (login → panel → edit → image upload).
+- Phase 2 has **no** rendered screenshot pass yet; the admin surface is covered by
+  tests plus the live API checks above.
 
 ## Configuration
 
@@ -44,12 +48,11 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 - Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
   `wa.me` handoff on a phone.
-- Backend-dependent check: catalog, detail, login and the admin CRUD flow against
-  the live API (everything so far is pinned by tests with `fetch` mocks).
-- Seed an initial `ROLE_ADMIN` user (or document the insert) so the panel is
-  reachable on a fresh database.
 - Visual pass of the admin surface (login, list, form, dialog) at 1376×768 and
-  390×844.
+  390×844; the flow itself is already exercised against the live API.
+- Backend contract note for the API owner: `POST /api/auth/login` answers `403`
+  with an empty body on wrong credentials, while `API.md` §2 documents `401`. The
+  client handles both, but the contract and the endpoint disagree.
 - Optional: replace the header logo mask with a vector export to drop the
   59.9 kB `logo-mark.png`.
 - Optional: add `GET /api/admin/products/{id}` so the edit screen stops reading
