@@ -555,10 +555,13 @@
 }
 
 .gallery__main {
+  --zoom-x: 50%;
+  --zoom-y: 50%;
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1;
   padding: 6%;
+  overflow: hidden;
   border: 1px solid rgba(224, 255, 79, 0.34);
   border-radius: var(--radius-panel);
   background: radial-gradient(
@@ -570,11 +573,27 @@
   box-shadow: 0 0 40px rgba(224, 255, 79, 0.16);
 }
 
+@media (hover: hover) {
+  .gallery__main[data-zoom='true'] {
+    cursor: zoom-in;
+  }
+}
+
 .gallery__main img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.5));
+  transform-origin: var(--zoom-x) var(--zoom-y);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+/* Hovering magnifies around the pointer; the origin follows it with no
+   transition so the image behaves like a magnifier instead of a drift. */
+@media (hover: hover) {
+  .gallery__main[data-zoom='true']:hover img {
+    transform: scale(2);
+  }
 }
 
 .detail__layout--soldout .gallery__main {

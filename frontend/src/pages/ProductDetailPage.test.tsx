@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, productsApi } from '../api/client';
@@ -88,6 +88,45 @@ describe('ProductDetailPage', () => {
     expect(action).toBeDisabled();
     expect(screen.getByText('Agotado')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /comprar/i })).not.toBeInTheDocument();
+  });
+
+  it('zooms the selected image around the pointer while hovering the gallery', async () => {
+    renderPage();
+    await screen.findByRole('heading', { name: 'Mouse VXE Dragonfly R1' });
+
+    const frame = document.querySelector<HTMLElement>('.gallery__main');
+    expect(frame).not.toBeNull();
+
+    vi.spyOn(frame as HTMLElement, 'getBoundingClientRect').mockReturnValue({
+      width: 200,
+      height: 200,
+      top: 0,
+      left: 0,
+      right: 200,
+      bottom: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    // jsdom ships no PointerEvent, so fireEvent.pointerMove drops the
+    // coordinates; a typed MouseEvent still reaches React's pointermove handler.
+    fireEvent(
+      frame as HTMLElement,
+      new MouseEvent('pointermove', {
+        clientX: 150,
+        clientY: 50,
+        bubbles: true,
+      }),
+    );
+
+    expect((frame as HTMLElement).style.getPropertyValue('--zoom-x')).toBe('75%');
+    expect((frame as HTMLElement).style.getPropertyValue('--zoom-y')).toBe('25%');
+
+    fireEvent.pointerLeave(frame as HTMLElement);
+
+    expect((frame as HTMLElement).style.getPropertyValue('--zoom-x')).toBe('50%');
+    expect((frame as HTMLElement).style.getPropertyValue('--zoom-y')).toBe('50%');
   });
 
   it('links the purchase to WhatsApp when the seller number is configured', async () => {

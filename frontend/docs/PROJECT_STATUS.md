@@ -10,7 +10,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | --- | --- |
 | Stack | React 19 + TypeScript + Vite 6, React Router 7, Vitest + Testing Library |
 | Catalog `/` | 4-column intrinsic grid (`auto-fill, minmax(250px, 1fr)`), 300 ms debounced name search, client-side category filter, URL-synced state |
-| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery, USD price, stock, WhatsApp CTA, `404` and error states |
+| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, WhatsApp CTA, `404` and error states |
 | Header | Logo mark + `Periferia`/`Tech` wordmark, category select, search; sticky on desktop, static on mobile |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
 | Styling | Plain CSS + design tokens in `src/styles/` (no Tailwind) |
@@ -23,7 +23,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Verification
 
-- `npx vitest run` → 11 files / 55 tests passing (session helpers, API client,
+- `npx vitest run` → 11 files / 60 tests passing (session helpers, API client,
   public catalog and detail, USD/WhatsApp utilities, route guard, login page,
   admin list + delete, admin form validation + upload + create).
 - `npx tsc -b` → clean.
@@ -40,6 +40,10 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   loaded field values. Two defects it exposed were fixed: placeholder `ejemplo.com`
   URLs rendered the broken-image glyph (now degrade to the empty tile), and the
   category select had no dropdown indicator (now a chartreuse chevron).
+- Phase 2 owner-feedback pass: the delete confirmation `<dialog>` is centered
+  (the global `margin: 0` reset had cancelled the UA's `margin: auto`, measured
+  at x=468/y=343 in 1376×900) and the product detail main image magnifies `2×`
+  around the pointer on hover, disabled on touch via `@media (hover: hover)`.
 
 ## Configuration
 

@@ -289,6 +289,18 @@ generous internal padding.
   `--shadow-card`; `::backdrop` is Gun Metal at 74% with `overscroll-behavior:
   contain` on both. Actions are right-aligned: Cancel (`autofocus`) then the
   danger pill.
+- **Centering:** the global `* { margin: 0 }` reset overrides the UA's
+  `margin: auto`, so `.dialog` restores `margin: auto` explicitly. Without it the
+  modal pins to the top-left corner. `max-height: calc(100vh - 32px)` with
+  `overflow: auto` keeps a tall dialog reachable on short viewports.
+
+### Product Detail Gallery
+- The main frame is a 1:1 chartreuse-bordered panel; hovering it scales the
+  selected photo `2×` around the pointer (a magnifier, not a drift): the frame
+  publishes `--zoom-x`/`--zoom-y` from `pointermove`, the image owns
+  `transform-origin` and the `scale`. The scale is gated by `@media (hover:
+  hover)` so touch devices keep the static image, and `overflow: hidden` keeps
+  the magnified pixels inside the rounded frame.
 
 ### Login Card
 - Centered `min(440px, 100%)` panel on the dotted Gun Metal field: 56px logo,

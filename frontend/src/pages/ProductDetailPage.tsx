@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, productsApi } from '../api/client';
 import { CATEGORY_LABELS, type ProductResponse } from '../api/types';
@@ -7,6 +7,29 @@ import { formatStock, formatUsd, isSoldOut } from '../lib/format';
 import { WHATSAPP_NUMBER, buildPurchaseMessage, buildWhatsAppUrl } from '../lib/whatsapp';
 
 type DetailStatus = 'loading' | 'ready' | 'notfound' | 'error';
+
+/**
+ * Points the zoom at the pointer so hovering magnifies exactly what is under the
+ * cursor. Custom properties inherit into the image, which owns the scale.
+ */
+function trackZoom(event: ReactPointerEvent<HTMLDivElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
+  event.currentTarget.style.setProperty(
+    '--zoom-x',
+    `${((event.clientX - rect.left) / rect.width) * 100}%`,
+  );
+  event.currentTarget.style.setProperty(
+    '--zoom-y',
+    `${((event.clientY - rect.top) / rect.height) * 100}%`,
+  );
+}
+
+function resetZoom(event: ReactPointerEvent<HTMLDivElement>) {
+  event.currentTarget.style.setProperty('--zoom-x', '50%');
+  event.currentTarget.style.setProperty('--zoom-y', '50%');
+}
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -117,7 +140,12 @@ export function ProductDetailPage() {
                 </ul>
               )}
 
-              <div className="gallery__main">
+              <div
+                className="gallery__main"
+                onPointerMove={trackZoom}
+                onPointerLeave={resetZoom}
+                data-zoom={product.images.length > 0 ? 'true' : 'false'}
+              >
                 <img
                   src={product.images[activeImage] ?? product.images[0]}
                   alt={product.name}
