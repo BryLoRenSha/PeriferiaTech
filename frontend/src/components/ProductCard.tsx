@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type ProductResponse } from '../api/types';
 import { formatUsd, isSoldOut } from '../lib/format';
+import { SafeImage } from './SafeImage';
 
 interface ProductCardProps {
   product: ProductResponse;
@@ -21,7 +22,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {primaryImage ? (
-          <img
+          <SafeImage
             className="card__media"
             src={primaryImage}
             alt={product.name}
@@ -29,6 +30,9 @@ export function ProductCard({ product }: ProductCardProps) {
             height={400}
             decoding="async"
             fetchPriority="high"
+            fallback={
+              <div className="card__media card__media--empty" aria-hidden="true" />
+            }
           />
         ) : (
           <div className="card__media card__media--empty" aria-hidden="true" />

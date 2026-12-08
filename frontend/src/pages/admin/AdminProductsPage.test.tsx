@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../../auth/AuthContext';
@@ -128,5 +128,20 @@ describe('AdminProductsPage', () => {
     await waitFor(() => {
       expect(screen.queryByText('Mouse VXE Dragonfly R1')).not.toBeInTheDocument();
     });
+  });
+
+  it('replaces a thumbnail that cannot be loaded with the placeholder tile', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(products)));
+    renderPage();
+
+    const name = await screen.findByText('Mouse VXE Dragonfly R1');
+    const row = name.closest('tr') as HTMLElement;
+    const thumb = row.querySelector<HTMLImageElement>('img.admin-table__thumb');
+    expect(thumb).not.toBeNull();
+
+    fireEvent.error(thumb as HTMLImageElement);
+
+    expect(row.querySelector('img.admin-table__thumb')).toBeNull();
+    expect(row.querySelector('.admin-table__thumb--empty')).not.toBeNull();
   });
 });

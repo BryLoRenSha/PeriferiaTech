@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { ProductCard } from './ProductCard';
@@ -56,5 +56,20 @@ describe('ProductCard', () => {
 
     expect(container.querySelector('.card--soldout')).not.toBeNull();
     expect(screen.getByText('Agotado')).toBeInTheDocument();
+  });
+
+  it('falls back to the empty tile when the image cannot be loaded', () => {
+    const { container } = renderCard({
+      ...inStock,
+      images: ['https://ejemplo.com/img/muerta.jpg'],
+    });
+
+    const media = container.querySelector<HTMLImageElement>('img.card__media');
+    expect(media).not.toBeNull();
+
+    fireEvent.error(media as HTMLImageElement);
+
+    expect(container.querySelector('img.card__media')).toBeNull();
+    expect(container.querySelector('.card__media--empty')).not.toBeNull();
   });
 });

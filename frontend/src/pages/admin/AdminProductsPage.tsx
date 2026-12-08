@@ -7,6 +7,7 @@ import {
 } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { ConfirmDialog } from '../../components/admin/ConfirmDialog';
+import { SafeImage } from '../../components/SafeImage';
 import { formatUsd, isSoldOut } from '../../lib/format';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 
@@ -224,7 +225,7 @@ export function AdminProductsPage() {
                   <tr key={product.id}>
                     <th scope="row" className="admin-table__product">
                       {image ? (
-                        <img
+                        <SafeImage
                           className="admin-table__thumb"
                           src={image.url}
                           alt=""
@@ -232,6 +233,12 @@ export function AdminProductsPage() {
                           height={56}
                           loading="lazy"
                           decoding="async"
+                          fallback={
+                            <span
+                              className="admin-table__thumb admin-table__thumb--empty"
+                              aria-hidden="true"
+                            />
+                          }
                         />
                       ) : (
                         <span
