@@ -301,6 +301,13 @@ generous internal padding.
   `transform-origin` and the `scale`. The scale is gated by `@media (hover:
   hover)` so touch devices keep the static image, and `overflow: hidden` keeps
   the magnified pixels inside the rounded frame.
+- **Sizing rule:** the photo is `position: absolute; inset: 0; width/height:
+  100%` with its own `padding: 6%`, so its box is the frame's box and
+  `object-fit: contain` is what sizes the picture. Never restore `height: 100%`
+  on a grid item: the percentage does not resolve against an auto row, the image
+  falls back to its intrinsic ratio, and every portrait photo overflows the
+  panel by hundreds of pixels (invisible while the frame clips nothing, sliced
+  the moment it clips).
 
 ### Login Card
 - Centered `min(440px, 100%)` panel on the dotted Gun Metal field: 56px logo,
