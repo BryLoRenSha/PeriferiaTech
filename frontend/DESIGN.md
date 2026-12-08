@@ -237,6 +237,8 @@ generous internal padding.
 
 ### Inputs / Fields
 - **Style:** pill well, `rgba(0,24,27,.42)` fill, 1px ink hairline, 50px high.
+- **Selects:** `appearance: none` plus a chartreuse chevron (18px, 16px from the
+  right edge) so a dropdown never reads as a text field.
 - **Focus:** chartreuse 2px outline at 3px offset, shared by all interactive
   elements via `:focus-visible`.
 - **Disabled / Error:** not used; failures surface as full state panels.
@@ -305,6 +307,9 @@ generous internal padding.
   honor `prefers-reduced-motion`.
 - **Do** reuse the same pill well, badges, and state panels inside the admin
   surface so the panel reads as the same product.
+- **Do** degrade a product image that fails to load to the surface's empty tile
+  (`.card__media--empty`, `.admin-table__thumb--empty`); the browser's
+  broken-image glyph is never an acceptable state.
 
 ### Don't:
 - **Don't** introduce a second accent color, gradient text, or neon outlines.

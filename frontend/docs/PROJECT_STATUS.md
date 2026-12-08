@@ -34,8 +34,12 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   `ROLE_ADMIN` account → `200` + JWT, `GET /api/admin/products` with that token →
   `200` with 4 products, garbage token → `403`, and the owner exercised the
   browser flow end to end (login → panel → edit → image upload).
-- Phase 2 has **no** rendered screenshot pass yet; the admin surface is covered by
-  tests plus the live API checks above.
+- Phase 2 rendered pass with a headless Edge capture (CDP, session seeded from a
+  real login) at 1376×900 and 390×844: login card, admin list (desktop, stacked
+  mobile table, active badges), and the edit form with its real 4-image grid and
+  loaded field values. Two defects it exposed were fixed: placeholder `ejemplo.com`
+  URLs rendered the broken-image glyph (now degrade to the empty tile), and the
+  category select had no dropdown indicator (now a chartreuse chevron).
 
 ## Configuration
 
@@ -48,11 +52,15 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 - Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
   `wa.me` handoff on a phone.
-- Visual pass of the admin surface (login, list, form, dialog) at 1376×768 and
-  390×844; the flow itself is already exercised against the live API.
+- Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
+  5 with real uploads from the panel; until then they show the empty tile.
 - Backend contract note for the API owner: `POST /api/auth/login` answers `403`
   with an empty body on wrong credentials, while `API.md` §2 documents `401`. The
   client handles both, but the contract and the endpoint disagree.
+- Optional: set a per-route `document.title` (admin pages currently inherit the
+  catalog title).
+- Optional: give the product detail gallery an empty-image treatment (only the
+  catalog card and the admin table have one today).
 - Optional: replace the header logo mask with a vector export to drop the
   59.9 kB `logo-mark.png`.
 - Optional: add `GET /api/admin/products/{id}` so the edit screen stops reading
