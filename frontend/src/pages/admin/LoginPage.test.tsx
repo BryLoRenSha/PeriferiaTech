@@ -147,4 +147,51 @@ describe('LoginPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Panel de productos')).not.toBeInTheDocument();
   });
+
+  it('explains a 403 with an empty body as a server refusal', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 403,
+        headers: new Headers(),
+        json: async () => {
+          throw new Error('empty body');
+        },
+      } as unknown as Response),
+    );
+    renderLogin();
+
+    await user.type(screen.getByLabelText('Usuario'), 'admin');
+    await user.type(screen.getByLabelText('Contraseña'), 'Admin1234');
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+
+    expect(
+      await screen.findByText(
+        'El servidor rechazó el inicio de sesión (403). Revisa la configuración del backend.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Request failed/)).not.toBeInTheDocument();
+  });
+
+  it('explains an unreachable backend instead of leaking a fetch error', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+    );
+    renderLogin();
+
+    await user.type(screen.getByLabelText('Usuario'), 'admin');
+    await user.type(screen.getByLabelText('Contraseña'), 'Admin1234');
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+
+    expect(
+      await screen.findByText(
+        'No se pudo conectar con el servidor. Revisa que el backend esté en marcha.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
+  });
 });

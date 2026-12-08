@@ -24,6 +24,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+export class NotAdminError extends Error {
+  constructor() {
+    super('Esta cuenta no tiene permisos de administrador.');
+    this.name = 'NotAdminError';
+  }
+}
+
 interface AuthProviderProps {
   children: ReactNode;
   initialSession?: Session | null;
@@ -37,7 +44,7 @@ export function AuthProvider({ children, initialSession }: AuthProviderProps) {
   const login = useCallback(async (username: string, password: string) => {
     const response = await authApi.login(username, password);
     if (!isAdminToken(response.token)) {
-      throw new Error('Esta cuenta no tiene permisos de administrador.');
+      throw new NotAdminError();
     }
     const next: Session = {
       username: response.username,

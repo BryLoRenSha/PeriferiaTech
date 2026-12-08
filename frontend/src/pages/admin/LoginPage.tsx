@@ -1,9 +1,23 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../api/client';
-import { useAuth } from '../../auth/AuthContext';
+import { NotAdminError, useAuth } from '../../auth/AuthContext';
 
 const CREDENTIALS_ERROR = 'Usuario o contraseña incorrectos.';
+const FORBIDDEN_ERROR =
+  'El servidor rechazó el inicio de sesión (403). Revisa la configuración del backend.';
+const NETWORK_ERROR =
+  'No se pudo conectar con el servidor. Revisa que el backend esté en marcha.';
+
+function describeLoginFailure(cause: unknown): string {
+  if (cause instanceof NotAdminError) return cause.message;
+  if (cause instanceof ApiError) {
+    if (cause.status === 401) return CREDENTIALS_ERROR;
+    if (cause.status === 403) return FORBIDDEN_ERROR;
+    return `No se pudo iniciar sesión (error ${cause.status}).`;
+  }
+  return NETWORK_ERROR;
+}
 
 interface LoginFieldErrors {
   username?: string;
@@ -50,14 +64,8 @@ export function LoginPage() {
         { replace: true },
       );
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 401) {
-        setError(CREDENTIALS_ERROR);
-        setCredentialsRejected(true);
-      } else if (cause instanceof Error) {
-        setError(cause.message);
-      } else {
-        setError('No se pudo iniciar sesión. Intenta de nuevo.');
-      }
+      setError(describeLoginFailure(cause));
+      setCredentialsRejected(cause instanceof ApiError && cause.status === 401);
     } finally {
       setSubmitting(false);
     }
