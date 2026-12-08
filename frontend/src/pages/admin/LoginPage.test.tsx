@@ -148,7 +148,9 @@ describe('LoginPage', () => {
     expect(screen.queryByText('Panel de productos')).not.toBeInTheDocument();
   });
 
-  it('explains a 403 with an empty body as a server refusal', async () => {
+  it('treats a 403 with an empty body as invalid credentials', async () => {
+    // The live backend answers 403 (not the 401 documented in API.md §2) when
+    // the username or password is wrong, with no body to read.
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -163,16 +165,15 @@ describe('LoginPage', () => {
     );
     renderLogin();
 
-    await user.type(screen.getByLabelText('Usuario'), 'admin');
-    await user.type(screen.getByLabelText('Contraseña'), 'Admin1234');
+    await user.type(screen.getByLabelText('Usuario'), 'admin3');
+    await user.type(screen.getByLabelText('Contraseña'), 'mal');
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(
-      await screen.findByText(
-        'El servidor rechazó el inicio de sesión (403). Revisa la configuración del backend.',
-      ),
+      await screen.findByText('Usuario o contraseña incorrectos.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Request failed/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/configuración del backend/)).not.toBeInTheDocument();
   });
 
   it('explains an unreachable backend instead of leaking a fetch error', async () => {

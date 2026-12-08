@@ -4,16 +4,15 @@ import { ApiError } from '../../api/client';
 import { NotAdminError, useAuth } from '../../auth/AuthContext';
 
 const CREDENTIALS_ERROR = 'Usuario o contraseña incorrectos.';
-const FORBIDDEN_ERROR =
-  'El servidor rechazó el inicio de sesión (403). Revisa la configuración del backend.';
 const NETWORK_ERROR =
   'No se pudo conectar con el servidor. Revisa que el backend esté en marcha.';
 
 function describeLoginFailure(cause: unknown): string {
   if (cause instanceof NotAdminError) return cause.message;
   if (cause instanceof ApiError) {
-    if (cause.status === 401) return CREDENTIALS_ERROR;
-    if (cause.status === 403) return FORBIDDEN_ERROR;
+    // The live API answers 403, not the 401 documented in API.md §2, when the
+    // username or password is wrong; both mean the same thing to the user.
+    if (cause.status === 401 || cause.status === 403) return CREDENTIALS_ERROR;
     return `No se pudo iniciar sesión (error ${cause.status}).`;
   }
   return NETWORK_ERROR;
@@ -65,7 +64,9 @@ export function LoginPage() {
       );
     } catch (cause) {
       setError(describeLoginFailure(cause));
-      setCredentialsRejected(cause instanceof ApiError && cause.status === 401);
+      setCredentialsRejected(
+        cause instanceof ApiError && (cause.status === 401 || cause.status === 403),
+      );
     } finally {
       setSubmitting(false);
     }
