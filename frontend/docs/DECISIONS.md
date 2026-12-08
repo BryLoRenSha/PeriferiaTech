@@ -16,6 +16,9 @@ Decision log for the PeriferiaTech frontend (`frontend/` directory).
 | ADR-008 | Plain CSS with design tokens instead of a utility framework | Accepted |
 | ADR-009 | Brand mark rendered as a chartreuse CSS mask | Accepted |
 | ADR-010 | One-link card with a stretched overlay; sold-out state rules | Accepted |
+| ADR-011 | Verification without a live backend (mock API + screenshots) | Accepted |
+| ADR-012 | Admin session in `localStorage` with client-side JWT `role` check | Accepted |
+| ADR-013 | Edit screen resolves the product from the admin list endpoint | Accepted |
 
 ---
 
@@ -87,6 +90,21 @@ Decision log for the PeriferiaTech frontend (`frontend/` directory).
 - **Status**: Accepted
 - **Decision**: During implementation the UI was verified against a local throwaway mock of the public API (outside the repo, in the session temp directory) serving `.impeccable/mocks/comp-1.jpg` crops, plus headless-Chromium screenshots at 1376×768 and 390×844.
 - **Rationale**: The Spring Boot backend was not running in this environment. Component and page behaviour are pinned by tests (`productsApi` via `fetch` mocks), so the mock only provided visual data. Remaining work: repeat the visual pass against the live API and a real `VITE_WHATSAPP_NUMBER`.
+
+## ADR-012: Admin Session in `localStorage` with a Client-Side JWT Role Check
+
+- **Status**: Accepted
+- **Decision**: `POST /api/auth/login` returns `{ username, email, token }`. The token is stored under the `periferiatech.admin.session` key in `localStorage` together with the account fields, and the `role` claim is decoded client-side (base64url payload, no signature verification). A token without `role: "ROLE_ADMIN"` is rejected at login instead of entering the panel.
+- **Authority is the status code, not the body**: the API returns an empty body for a missing or invalid token and an `ErrorResponseDTO` for a valid non-admin token (both `403`), so every admin call clears the session and redirects to `/admin/login` on `401`/`403` without trying to parse the response.
+- **Rationale**: The backend is a stateless JWT API with no refresh flow and no `/me` endpoint, so the stored claims are the only session truth the SPA has. Decoding the payload is presentation logic (which screen to show); real authorization stays on the server, which is why an expired or forged token only ever yields a `403` that logs the user out.
+- **Trade-off**: `localStorage` is readable by any script on the origin, so the token must never be logged and XSS stays a first-order risk. Accepted for a two-role portfolio API with a short token lifetime; a later phase can move to an httpOnly cookie once the backend supports one.
+
+## ADR-013: Edit Screen Resolves the Product from the Admin List Endpoint
+
+- **Status**: Accepted
+- **Decision**: The create and edit screens share one form component. Edit mode reads `GET /api/admin/products` and selects the product whose `id` matches the route param, then shows a `Producto no encontrado` state when the id is absent.
+- **Rationale**: `API.md` §4/§6 exposes no `GET /api/admin/products/{id}` — only the list, create, full update, and delete. Adding a backend route is outside this feature's scope, and the list is unpaginated and already returns `AdminProductResponseDTO` with the `images[].publicId` pairs the full-replacement `PUT` needs.
+- **Cost**: One extra list request per edit visit (the panel list is not cached across routes) and a wrong id costs a full list fetch before the not-found state. Acceptable while the catalog is small; revisit when pagination or an admin detail route appears, or when the list grows enough that selecting a single product from it becomes wasteful.
 
 ## ADR-007: Brand Palette & Visual Reference Mockups
 

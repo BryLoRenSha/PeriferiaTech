@@ -9,34 +9,39 @@ Instructions for any AI agent working in this repository.
 - **Contract Integrity**: Keep `API.md` unmodified as the single, phase-agnostic backend API contract.
 - **Keep Docs Updated**: Update `docs/PROJECT_STATUS.md` when milestones change and log technical choices in `docs/DECISIONS.md`.
 
-## Current Scope (Phase 1 — Public Catalog Only)
+## Current Scope (Phase 2 — Public Catalog + Admin Panel)
 
-Build a public product showcase that lets visitors browse active products, inspect a product's details, and start a purchase conversation via WhatsApp.
+Build a public product showcase that lets visitors browse active products, inspect a product's details, and start a purchase conversation via WhatsApp — plus an admin surface that replaces the placeholder image URLs with real uploaded photos.
 
 | Area | Status | Notes |
 | --- | --- | --- |
 | Public catalog list (`GET /api/user/products`) | In scope | Supports optional `?name=` query filter |
 | Public product detail (`GET /api/user/products/{id}`) | In scope | Handle `404` for missing or inactive products |
 | WhatsApp CTA redirect (`wa.me`) | In scope | Redirects buyer to seller's WhatsApp to close the sale |
-| Login / Authentication (`/api/auth/**`) | Out of scope | Do not implement login, tokens, or auth state |
-| Admin CRUD & image upload (`/api/admin/**`) | Out of scope | Deferred to a later phase |
+| Admin login (`POST /api/auth/login`) | In scope | `ROLE_ADMIN` only; token in `localStorage`, `role` claim decoded client-side |
+| Admin product CRUD (`/api/admin/products`) | In scope | List includes inactive rows; create and full-replacement edit share one form |
+| Admin image upload (`POST /api/admin/image`) | In scope | `image/*`, max 2 MB, 4–6 images per product |
+| Buyer accounts (`ROLE_USER`) | Out of scope | A non-admin login is rejected with a message |
 | Shopping cart & payment gateways | Out of scope | Sales close externally via WhatsApp |
 
 ## API Contract (`API.md`)
 
-Read only the public catalog sections of `API.md`:
+Read only the sections the current work needs:
 
-- **Read**: §1 (Conventions & CORS), §3 (Error contract), §4 (public rows only), §5 (Public catalog), §8 (`ProductCategory`, `ProductResponseDTO`), §9 (quirks #3 and #4), and §10 (public TypeScript types and `productsApi`).
-- **Ignore in Phase 1**: §2 (Authentication), §6 (Admin products), and §7 (Image upload).
+- **Read**: §1 (Conventions & CORS), §3 (Error contract), §4 (endpoint summary), §5 (Public catalog), §8 (data models), §9 (known quirks), and §10 (TypeScript types and clients).
+- **Phase 2 additions**: §2 (Authentication), §6 (Admin products), and §7 (Image upload).
 
 ### Key API Facts
 
 - **Base URL**: Configurable via `VITE_API_URL`, defaulting to `http://localhost:8080`.
-- **No pagination**: `GET /api/user/products` returns the full array of active products (`active = true`).
+- **No pagination**: `GET /api/user/products` returns the full array of active products (`active = true`); `GET /api/admin/products` returns active **and** inactive products.
 - **No categories endpoint**: Filter categories client-side using the fixed `ProductCategory` enum: `TECLADOS | RATONES | AUDIFONOS | HEADSETS`.
-- **Name search**: `GET /api/user/products?name=<query>` performs a case-insensitive substring match (debounce search input on the client).
+- **Name search**: `?name=<query>` performs a case-insensitive substring match on both product lists (debounce search input on the client).
 - **Pricing**: Numeric values represent US Dollars (`USD`) with 2 decimals (note: `API.md` §10 still shows a legacy `COP` example snippet; format prices in `USD`).
 - **Detail `404`**: `GET /api/user/products/{id}` returns `404` if the product does not exist or has `active = false` (Spring default error body, not `ErrorResponseDTO`).
+- **Admin auth failures are `403`**: a missing or invalid token returns `403` with an empty body, and a valid non-admin token returns `403` with `ErrorResponseDTO`. Drive logout and redirect from the status code, never from the body.
+- **No admin detail route**: there is no `GET /api/admin/products/{id}`; the edit screen resolves the product from the admin list (ADR-013).
+- **Create/update bodies are `AdminRequestDTO`**: `active` must always be sent, and update is a full replacement, so keep the `publicId` of images that stay and let the backend delete the removed ones.
 
 ## Mandatory Web Guidance Workflow
 

@@ -252,6 +252,47 @@ generous internal padding.
 - **Style:** dashed chartreuse hairline, 18px radius, centered title and body,
   one primary pill action (`Reintentar`) plus hidden-but-live result counts.
 
+### Admin Shell
+- **Top bar:** sticky, `--surface-panel` fill, 1px `--line` bottom hairline; mask
+  logo at 48px, `Panel de administración` in muted 13px uppercase, session name,
+  `Ver catálogo` link, and a ghost `Cerrar sesión` pill.
+- **Body:** 220px sticky nav rail plus a fluid main column inside `--page-max`.
+  The active nav item is a chartreuse pill with Gun Metal label.
+- **Mobile (≤900px):** single column; the nav becomes a horizontal pill row.
+
+### Admin Table
+- **Container:** panel surface with `overflow:auto`, `container-type:
+  inline-size`, 18px radius, 1px `--line` border.
+- **Head:** sticky 12px uppercase labels on `--gunmetal-850`; rows are separated
+  by `--line-soft` hairlines and hover at 4.5% chartreuse.
+- **Product cell:** 56px thumbnail (12px radius) beside a 600-weight name.
+- **Badges:** `Activo` = chartreuse pill, `Inactivo` = 14% ink pill, 12px
+  uppercase at 0.04em.
+- **Container query (<760px):** the table stacks into blocks, `thead` hides, and
+  each cell prefixes its `data-label`.
+
+### Admin Forms
+- **Layout:** two-column grid; wide fields span both columns and collapse to one
+  column at ≤900px.
+- **Fields:** reuse the public pill well; `textarea` drops to a 14px radius.
+- **Errors:** `aria-invalid` turns the border `#ffb4a8` and the message sits
+  under the field in 13px — never color alone.
+- **Images:** auto-fill grid of ≥96px tiles, round `×` remove button,
+  `n de 6 imágenes` counter, and a ghost pill "Subir imágenes" label over a
+  visually hidden file input.
+- **Alerts:** inline banner for failures, chartreuse variant for success.
+
+### Dialog
+- Native `<dialog>` at `min(440px, 100vw - 32px)`, 18px radius, panel fill,
+  `--shadow-card`; `::backdrop` is Gun Metal at 74% with `overscroll-behavior:
+  contain` on both. Actions are right-aligned: Cancel (`autofocus`) then the
+  danger pill.
+
+### Login Card
+- Centered `min(440px, 100%)` panel on the dotted Gun Metal field: 56px logo,
+  26px wordmark, stacked pill fields, full-width 52px submit, and a
+  `Volver al catálogo` link.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -262,6 +303,8 @@ generous internal padding.
   framing them in a light tile.
 - **Do** reserve 200ms–240ms `cubic-bezier(.22,.61,.36,1)` transitions and
   honor `prefers-reduced-motion`.
+- **Do** reuse the same pill well, badges, and state panels inside the admin
+  surface so the panel reads as the same product.
 
 ### Don't:
 - **Don't** introduce a second accent color, gradient text, or neon outlines.
@@ -269,3 +312,5 @@ generous internal padding.
 - **Don't** hardcode the seller phone number in source; it comes from
   `VITE_WHATSAPP_NUMBER`.
 - **Don't** load a second font family.
+- **Don't** paint destructive admin actions with a new red accent: `Eliminar`
+  stays ink-on-gunmetal, and the danger sentence carries the meaning.
