@@ -356,6 +356,11 @@
 
 .dialog {
   width: min(440px, calc(100vw - 32px));
+  /* base.css resets every margin to 0, which also kills the UA's `margin: auto`
+     that centers a native <dialog>; restore it explicitly. */
+  margin: auto;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
   padding: clamp(22px, 3vw, 30px);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
