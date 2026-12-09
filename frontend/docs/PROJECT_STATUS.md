@@ -10,7 +10,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | --- | --- |
 | Stack | React 19 + TypeScript + Vite 6, React Router 7, Vitest + Testing Library |
 | Catalog `/` | 4-column intrinsic grid (`auto-fill, minmax(250px, 1fr)`), 300 ms debounced name search, client-side category filter, URL-synced state |
-| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, WhatsApp CTA, unavailable and error states (`403` from the API counts as unavailable) |
+| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, WhatsApp CTA, unavailable and error states (`404` for a missing or inactive product, and `403` accepted for the same case) |
 | Header | Logo mark + `Periferia`/`Tech` wordmark, category select, search; sticky on desktop, static on mobile |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
 | Styling | Plain CSS + design tokens in `src/styles/` (no Tailwind) |
@@ -50,12 +50,23 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   edit form and the 404 route all report their own title, including a
   client-side navigation from the catalog to a card (`VXE Dragonfly R1 SE+ —
   PeriferiaTech`).
-- That pass exposed a backend contract deviation, confirmed against the live API
-  and the backend source: `SecurityConfig` never permits the Spring error
-  dispatch, so every controller `ResponseStatusException` is re-filtered through
-  `/error` and answered `403`. Measured: `GET /api/user/products/{id}` answers
-  `403` for ids 2, 3, 6, 9999 and 99999 while 1, 4 and 5 answer `200`, and
-  `API.md` §5 documents `404`. The detail page now treats `403` as unavailable.
+- That pass exposed a backend contract deviation whose root cause was on the
+  backend: `SecurityConfig` never permitted the Spring error dispatch, so every
+  controller `ResponseStatusException` was re-filtered through `/error` and
+  answered `403` (measured: ids 2, 3, 6, 9999 and 99999 answered `403` while 1, 4
+  and 5 answered `200`, where `API.md` §5 documents `404`).
+- The API owner corrected that and the fix was re-verified against the running
+  backend: `GET /api/user/products/{id}` answers `404` for ids 2, 3, 6 and 9999,
+  `POST /api/auth/login` answers `401` for wrong credentials (with Spring's
+  default error body), a missing token still answers `403`, and a valid token
+  still returns the product list. A rendered CDP pass confirmed the UI follows:
+  `/productos/9999` renders `Producto no disponible` with its own title, the login
+  screen shows `Usuario o contraseña incorrectos.`, and the panel lists its rows.
+- The corrected errors made a pre-existing backend gap visible: an unparseable or
+  expired JWT now answers `500 Internal Server Error` instead of `401`/`403`, so
+  the panel shows its load-failure copy and keeps the dead session instead of
+  signing out. Measured for a one-segment string, a three-segment string, a
+  forged payload and a real token with a tampered signature.
 
 ## Configuration
 
@@ -70,12 +81,13 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
   5 with real uploads from the panel; until then they show the empty tile.
-- Backend contract fix (owned by the API side, out of this workspace): permit the
-  Spring error dispatch (`GET /error` or the `ERROR` dispatcher type) in
-  `SecurityConfig`. Until then every controller error is answered `403`: login
-  answers `403` instead of the documented `401`, and the public detail answers
-  `403` instead of the documented `404`. The client accepts both, so this is a
-  contract-accuracy issue, not a functional one.
+- Backend gap (owned by the API side, out of this workspace): the JWT filter does
+  not catch its own parse and validation exceptions, so an expired or malformed
+  token answers `500` instead of `401`. With the documented statuses now in place,
+  that is the only remaining contract deviation, and it degrades the panel to a
+  load-failure message that never signs the user out. Fix: catch the JWT
+  exceptions in the filter and answer `401`, which the client already maps to a
+  cleared session plus redirect.
 - Optional: give the product detail gallery an empty-image treatment (only the
   catalog card and the admin table have one today).
 - Optional: replace the header logo mask with a vector export to drop the

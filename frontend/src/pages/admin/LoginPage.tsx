@@ -11,8 +11,9 @@ const NETWORK_ERROR =
 function describeLoginFailure(cause: unknown): string {
   if (cause instanceof NotAdminError) return cause.message;
   if (cause instanceof ApiError) {
-    // The live API answers 403, not the 401 documented in API.md §2, when the
-    // username or password is wrong; both mean the same thing to the user.
+    // Wrong credentials are 401 per API.md §2; 403 is kept because a deployment
+    // whose SecurityConfig does not permit the Spring error dispatch reports it
+    // as 403. Both mean the same thing to the user.
     if (cause.status === 401 || cause.status === 403) return CREDENTIALS_ERROR;
     return `No se pudo iniciar sesión (error ${cause.status}).`;
   }

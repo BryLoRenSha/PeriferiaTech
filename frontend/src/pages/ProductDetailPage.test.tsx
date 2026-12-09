@@ -81,11 +81,10 @@ describe('ProductDetailPage', () => {
     expect(document.title).toBe('Producto no disponible — PeriferiaTech');
   });
 
-  it('treats a 403 as unavailable because the running API hides its 404 behind it', async () => {
-    // SecurityConfig does not permit the Spring error dispatch, so the service's
-    // ResponseStatusException(404) is re-filtered through /error and answered
-    // 403. Verified live: ids 2, 3, 6 and 9999 answer 403 while 1, 4 and 5 answer
-    // 200, and API.md documents 404 for this case.
+  it('also treats a 403 as unavailable', async () => {
+    // The contract says 404 (and the API now answers it). A deployment whose
+    // SecurityConfig does not permit the Spring error dispatch re-filters the
+    // 404 into a 403, so both must reach the unavailable state.
     getMock.mockRejectedValue(new ApiError(403, 'Forbidden'));
     renderPage('99');
 

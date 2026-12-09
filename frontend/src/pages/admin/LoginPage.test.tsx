@@ -149,8 +149,9 @@ describe('LoginPage', () => {
   });
 
   it('treats a 403 with an empty body as invalid credentials', async () => {
-    // The live backend answers 403 (not the 401 documented in API.md §2) when
-    // the username or password is wrong, with no body to read.
+    // The contract says 401 (and the API now answers it). A deployment that does
+    // not permit the Spring error dispatch reports the same failure as 403 with
+    // no body to read.
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',

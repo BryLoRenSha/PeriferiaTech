@@ -64,9 +64,10 @@ export function ProductDetailPage() {
         if (error instanceof DOMException && error.name === 'AbortError') {
           return;
         }
-        // The running backend does not permit the Spring error dispatch, so the
-        // service's ResponseStatusException(404) is re-filtered through /error
-        // and answered 403. On a public read endpoint both mean "not available".
+        // A missing or inactive product is "not available". The contract says
+        // 404; 403 is kept because a deployment whose SecurityConfig does not
+        // permit the Spring error dispatch re-filters the 404 into a 403, and on
+        // an unauthenticated read endpoint a 403 can only mean "not visible".
         setStatus(
           error instanceof ApiError &&
             (error.status === 404 || error.status === 403)
