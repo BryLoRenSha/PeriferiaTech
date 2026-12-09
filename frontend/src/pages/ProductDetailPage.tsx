@@ -5,6 +5,7 @@ import { CATEGORY_LABELS, type ProductResponse } from '../api/types';
 import { Header } from '../components/Header';
 import { formatStock, formatUsd, isSoldOut } from '../lib/format';
 import { WHATSAPP_NUMBER, buildPurchaseMessage, buildWhatsAppUrl } from '../lib/whatsapp';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 type DetailStatus = 'loading' | 'ready' | 'notfound' | 'error';
 
@@ -38,6 +39,10 @@ export function ProductDetailPage() {
   const [activeImage, setActiveImage] = useState(0);
   const [status, setStatus] = useState<DetailStatus>('loading');
   const [reloadKey, setReloadKey] = useState(0);
+
+  useDocumentTitle(
+    status === 'notfound' ? 'Producto no disponible' : product?.name,
+  );
 
   useEffect(() => {
     if (!Number.isInteger(productId) || productId <= 0) {

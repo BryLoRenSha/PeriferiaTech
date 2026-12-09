@@ -9,6 +9,7 @@ import {
   type ProductCategory,
 } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
 const MIN_IMAGES = 4;
 const MAX_IMAGES = 6;
@@ -42,6 +43,8 @@ export function AdminProductFormPage() {
   const productId = id ? Number(id) : null;
   const isEdit =
     productId !== null && Number.isInteger(productId) && productId > 0;
+
+  useDocumentTitle(isEdit ? 'Editar producto' : 'Nuevo producto');
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');

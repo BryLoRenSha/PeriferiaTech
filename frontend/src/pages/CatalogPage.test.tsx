@@ -104,4 +104,11 @@ describe('CatalogPage', () => {
       expect(screen.getByText('Mouse VXE Dragonfly R1')).toBeInTheDocument(),
     );
   });
+
+  it('titles the document with the catalog title', async () => {
+    renderPage();
+    await screen.findByText('Mouse VXE Dragonfly R1');
+
+    expect(document.title).toBe('PeriferiaTech — Catálogo de Periféricos');
+  });
 });

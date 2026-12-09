@@ -78,6 +78,7 @@ describe('ProductDetailPage', () => {
     expect(
       await screen.findByRole('heading', { name: /producto no disponible/i }),
     ).toBeInTheDocument();
+    expect(document.title).toBe('Producto no disponible — PeriferiaTech');
   });
 
   it('disables the purchase action when the product is sold out', async () => {
@@ -149,5 +150,12 @@ describe('ProductDetailPage', () => {
     expect(decodeURIComponent(link.getAttribute('href') ?? '')).toContain(
       'me interesa el producto "Mouse VXE Dragonfly R1"',
     );
+  });
+
+  it('titles the document with the product name once it loads', async () => {
+    renderPage();
+    await screen.findByRole('heading', { name: 'Mouse VXE Dragonfly R1' });
+
+    expect(document.title).toBe('Mouse VXE Dragonfly R1 — PeriferiaTech');
   });
 });

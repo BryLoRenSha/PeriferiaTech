@@ -195,4 +195,10 @@ describe('LoginPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
   });
+
+  it('titles the document with the login title', () => {
+    renderLogin();
+
+    expect(document.title).toBe('Iniciar sesión — PeriferiaTech');
+  });
 });

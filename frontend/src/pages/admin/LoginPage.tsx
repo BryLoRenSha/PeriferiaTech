@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { NotAdminError, useAuth } from '../../auth/AuthContext';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
 const CREDENTIALS_ERROR = 'Usuario o contraseña incorrectos.';
 const NETWORK_ERROR =
@@ -24,6 +25,7 @@ interface LoginFieldErrors {
 }
 
 export function LoginPage() {
+  useDocumentTitle('Iniciar sesión');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

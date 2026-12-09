@@ -182,4 +182,21 @@ describe('AdminProductFormPage', () => {
       );
     });
   });
+
+  it('titles the document for the create form', () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse([])));
+    renderAt('/admin/productos/nuevo');
+
+    expect(document.title).toBe('Nuevo producto — PeriferiaTech');
+  });
+
+  it('titles the document for the edit form', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse([existing])),
+    );
+    renderAt('/admin/productos/5/editar');
+
+    expect(document.title).toBe('Editar producto — PeriferiaTech');
+  });
 });

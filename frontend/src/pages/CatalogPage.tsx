@@ -6,6 +6,7 @@ import { Header } from '../components/Header';
 import { ProductCard } from '../components/ProductCard';
 import { SkeletonGrid } from '../components/SkeletonGrid';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 
@@ -21,6 +22,7 @@ function readCategory(value: string | null): CategoryFilter {
 }
 
 export function CatalogPage() {
+  useDocumentTitle();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
   const [category, setCategory] = useState<CategoryFilter>(() =>

@@ -144,4 +144,13 @@ describe('AdminProductsPage', () => {
     expect(row.querySelector('img.admin-table__thumb')).toBeNull();
     expect(row.querySelector('.admin-table__thumb--empty')).not.toBeNull();
   });
+
+  it('titles the document with the products title', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(products)));
+    renderPage();
+
+    await screen.findByText('Mouse VXE Dragonfly R1');
+
+    expect(document.title).toBe('Productos — PeriferiaTech');
+  });
 });

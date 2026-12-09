@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../components/admin/ConfirmDialog';
 import { SafeImage } from '../../components/SafeImage';
 import { formatUsd, isSoldOut } from '../../lib/format';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
 type LoadStatus = 'loading' | 'ready' | 'error';
 
@@ -23,6 +24,7 @@ function isAuthError(error: unknown): boolean {
 }
 
 export function AdminProductsPage() {
+  useDocumentTitle('Productos');
   const { session, logout } = useAuth();
   const token = session?.token ?? '';
   const navigate = useNavigate();
