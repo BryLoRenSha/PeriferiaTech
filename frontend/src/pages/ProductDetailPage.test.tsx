@@ -81,6 +81,20 @@ describe('ProductDetailPage', () => {
     expect(document.title).toBe('Producto no disponible — PeriferiaTech');
   });
 
+  it('treats a 403 as unavailable because the running API hides its 404 behind it', async () => {
+    // SecurityConfig does not permit the Spring error dispatch, so the service's
+    // ResponseStatusException(404) is re-filtered through /error and answered
+    // 403. Verified live: ids 2, 3, 6 and 9999 answer 403 while 1, 4 and 5 answer
+    // 200, and API.md documents 404 for this case.
+    getMock.mockRejectedValue(new ApiError(403, 'Forbidden'));
+    renderPage('99');
+
+    expect(
+      await screen.findByRole('heading', { name: /producto no disponible/i }),
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Producto no disponible — PeriferiaTech');
+  });
+
   it('disables the purchase action when the product is sold out', async () => {
     getMock.mockResolvedValue(headset);
     renderPage('4');

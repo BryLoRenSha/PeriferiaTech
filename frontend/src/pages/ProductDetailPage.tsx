@@ -64,7 +64,15 @@ export function ProductDetailPage() {
         if (error instanceof DOMException && error.name === 'AbortError') {
           return;
         }
-        setStatus(error instanceof ApiError && error.status === 404 ? 'notfound' : 'error');
+        // The running backend does not permit the Spring error dispatch, so the
+        // service's ResponseStatusException(404) is re-filtered through /error
+        // and answered 403. On a public read endpoint both mean "not available".
+        setStatus(
+          error instanceof ApiError &&
+            (error.status === 404 || error.status === 403)
+            ? 'notfound'
+            : 'error',
+        );
       });
 
     return () => controller.abort();
