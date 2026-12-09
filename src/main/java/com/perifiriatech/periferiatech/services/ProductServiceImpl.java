@@ -89,7 +89,7 @@ public class ProductServiceImpl implements ProductService {
                  .name(getProduct.getName())
                  .price(getProduct.getPrice())
                  .quantity(getProduct.getQuantity())
-                 .images(getProduct.getImages().stream().map(ImageProduct::getPublicId).toList())
+                 .images(getProduct.getImages().stream().map(ImageProduct::getUrl).toList())
                  .build();
     }
 

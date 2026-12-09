@@ -27,7 +27,7 @@ public class AdminRequestDTO {
     private BigDecimal price;
     @Positive
     @NotNull
-    private int quantity;
+    private Integer quantity;
     @NotNull
     @Size(min = 4, max = 6, message = "Cada producto debe tener minimo 4 fotos")
     private List<ImageUploadResponseDTO> images;

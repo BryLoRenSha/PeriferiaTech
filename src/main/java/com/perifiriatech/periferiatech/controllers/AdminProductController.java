@@ -32,7 +32,7 @@ public class AdminProductController {
 
     @PutMapping("/{productId}")
     @ResponseStatus(HttpStatus.OK)
-    public AdminProductResponseDTO updateProduct(@Valid @PathVariable Long productId, @RequestBody AdminRequestDTO adminRequestDTO) {
+    public AdminProductResponseDTO updateProduct( @PathVariable Long productId, @Valid @RequestBody AdminRequestDTO adminRequestDTO) {
         return productService.updateProduct(adminRequestDTO, productId);
     }
 
