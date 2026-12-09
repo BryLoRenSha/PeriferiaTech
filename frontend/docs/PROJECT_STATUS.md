@@ -62,17 +62,15 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   still returns the product list. A rendered CDP pass confirmed the UI follows:
   `/productos/9999` renders `Producto no disponible` with its own title, the login
   screen shows `Usuario o contraseña incorrectos.`, and the panel lists its rows.
-- A second backend attempt changed the shape of that gap instead of closing it:
-  an unparseable or expired JWT now answers `200 OK` with `Content-Length: 0`
-  instead of `500`, measured for a one-segment string, a three-segment string, a
-  forged payload and a real token with a tampered signature. The controller is
-  never reached (an empty `POST` created nothing; the product count stayed at 3),
-  so it is not an authorization bypass — it is a response the filter left
-  uncommitted, which the container then answers as `200`. For the client that is
-  worse than the `500`: `response.ok` is `true`, the API client yields no payload,
-  and the panel crashes into a blank page instead of its load-failure state.
-  Unaffected and still correct: `GET /api/user/products/{id}` → `404`,
-  `POST /api/auth/login` → `401`, no token → `403`, valid token → `200`.
+- A third backend pass closed the gap: the JWT filter now writes the status
+  itself. Measured 2026-12-09 — no token, a one-segment string, a three-segment
+  string, a forged payload and a real token with a tampered signature all answer
+  `401` with an `ErrorResponseDTO` (`Token invalidado` for the malformed ones),
+  while a valid token answers `200`. A rendered CDP pass confirmed the client
+  follows: a stored garbage token now clears the session and lands on
+  `/admin/login` instead of blanking the panel, and a real token renders the
+  table. Note that "no token" moved from `403` to `401` in this pass; the client
+  maps both to a cleared session plus redirect.
 
 ## Configuration
 
@@ -87,14 +85,11 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
   5 with real uploads from the panel; until then they show the empty tile.
-- Backend gap (owned by the API side, out of this workspace): an unparseable or
-  expired token currently answers `200` with an empty body, because the JWT
-  filter's exceptions reach a resolver that commits nothing and the container
-  defaults to `200`. The fix is to commit the status explicitly (`401`), which
-  the client already maps to a cleared session plus redirect. Two client-side
-  weaknesses this exposed are separate, smaller items: the API client accepts a
-  `200` with no payload as success, and the app has no error boundary, so a
-  render crash blanks the page with no explanation.
+- Two client-side weaknesses the earlier empty-`200` pass exposed are still open
+  and are separate, smaller items: the API client accepts a `200` with no payload
+  as success, and the app has no error boundary, so a render crash blanks the page
+  with no explanation. Neither is reachable through the API today, since the
+  backend now answers proper statuses.
 - Optional: give the product detail gallery an empty-image treatment (only the
   catalog card and the admin table have one today).
 - Optional: replace the header logo mask with a vector export to drop the
