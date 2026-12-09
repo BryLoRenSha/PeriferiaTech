@@ -35,6 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
+
                 String username = jwtUtil.getUsername(token);
                 String role = jwtUtil.getRole(token);
 

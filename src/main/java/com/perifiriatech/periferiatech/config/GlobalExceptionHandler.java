@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import org.springframework.security.access.AccessDeniedException;
+
+import javax.naming.AuthenticationException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,6 +39,16 @@ public class GlobalExceptionHandler {
                 List.of(exception.getMessage())
         );
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponseDTO);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleAuthenticationException(AuthenticationException exception) {
+        ErrorResponseDTO errorResponseDTO = new ErrorResponseDTO(
+                "error de autenticacion",
+                HttpStatus.UNAUTHORIZED.value(),
+                List.of(exception.getMessage())
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponseDTO);
     }
 
 }
