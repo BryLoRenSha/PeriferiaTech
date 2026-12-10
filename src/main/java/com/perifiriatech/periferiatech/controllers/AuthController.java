@@ -41,7 +41,7 @@ public class AuthController {
                     String accessToken = jwtUtil.generateToken(userInfo.getUsername(), userInfo.getRole().name());
                     return LoginResponseDTO.builder()
                             .token(accessToken)
-                            .uidToken(refreshTokenRequestDTO.getRefreshToken())
+                            .refreshToken(refreshTokenRequestDTO.getRefreshToken())
                             .build();
                 }).orElseThrow(()-> new RuntimeException("refresh token no se encuentra en la base de datos"));
 

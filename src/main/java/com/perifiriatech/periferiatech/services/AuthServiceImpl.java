@@ -64,7 +64,7 @@ public class AuthServiceImpl implements AuthService{
                 .email(existingUser.getEmail())
                 .username(existingUser.getUsername())
                 .token(token)
-                .uidToken(uidToken.getToken())
+                .refreshToken(uidToken.getToken())
                 .build();
 
     }
