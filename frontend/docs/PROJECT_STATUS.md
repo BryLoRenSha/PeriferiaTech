@@ -77,15 +77,21 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   CDP). Measured 2026-12-10: `POST /api/auth/refreshToken` answers `200` with
   `{"username":null,"email":null,"token":"<jwt>","refreshToken":"<same uuid>"}`,
   the access token carries `exp` 30 min ahead and its payload is
-  `{sub, role, exp}`, the refresh token is **not** rotated and its 7-day window is
-  fixed at login (`expiryDate = now + 604800000`), and an unknown or empty refresh
-  token answers **`500`** because the controller and `verifyExpiration` throw a
-  bare `RuntimeException`. In the browser: logging in stores all four session
+  `{sub, role, exp}`, and the refresh token is **not** rotated. Every dead-token
+  case now answers **`401`** with `ErrorResponseDTO` — random uuid, non-uuid
+  string, empty string, missing field, expired token and a replay of an
+  already-expired one (the expired row is deleted before the throw, so the replay
+  reports "not found") — after the owner replaced the two bare `RuntimeException`s
+  with `BadCredentialsException`. The refresh window is currently **60 seconds**
+  (`plusMillis(60000) //604800000`), a temporary testing setting to revert to the
+  7-day window before shipping. In the browser: logging in stores all four session
   fields and renders the 3-row panel; after corrupting the stored access token and
   reloading `/admin/productos`, the client refreshed, replayed the call and
   rendered the same 3 rows with `username` still `admin3` and a fresh 30-minute
   token, proving the merge and the replay end to end without a redirect to the
-  login.
+  login. With the refresh token expired and the access token corrupted the client
+  refreshed, received `401`, cleared the session and landed on `/admin/login` with
+  empty storage — the dead-session path end to end.
 
 ## Configuration
 
@@ -96,12 +102,13 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Pending / Next Phase
 
-- Backend, owned by the API author: an unknown or expired refresh token answers
-  `500` (`RuntimeException` in `AuthController.refreshToken` and in
-  `verifyExpiration`); it should answer `401` with `ErrorResponseDTO` so the client
-  can tell a dead session from a broken server without the current "any answer means
-  dead session" rule. Two optional product decisions: rotate the refresh token on
-  every use, and make the 7-day window slide instead of expiring 7 days after login.
+- Backend, owned by the API author: revert the refresh-token window from the
+  60-second testing value to 7 days (`plusMillis(604800000)`) before shipping, or
+  every admin is signed out a minute after logging in. Optional product decisions,
+  in order of payoff: purge expired refresh-token rows on a schedule (today they
+  are only deleted when someone presents one, so abandoned rows stay forever),
+  rotate the refresh token on every use, and make the window slide instead of
+  expiring 7 days after login.
 - Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
