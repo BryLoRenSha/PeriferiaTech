@@ -1,10 +1,10 @@
 package com.perifiriatech.periferiatech.controllers;
 
-import com.perifiriatech.periferiatech.dto.CreateUserRequestDto;
-import com.perifiriatech.periferiatech.dto.LoginResponseDTO;
-import com.perifiriatech.periferiatech.dto.LoginUserDTO;
-import com.perifiriatech.periferiatech.dto.UserResponseDto;
+import com.perifiriatech.periferiatech.dto.*;
+import com.perifiriatech.periferiatech.models.RefreshToken;
+import com.perifiriatech.periferiatech.security.JwtUtil;
 import com.perifiriatech.periferiatech.services.AuthService;
+import com.perifiriatech.periferiatech.services.RefreshTokenService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,7 +14,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
     @Autowired
-    AuthService authService;
+    private AuthService authService;
+    @Autowired
+    private RefreshTokenService refreshTokenService;
+    @Autowired
+    JwtUtil jwtUtil;
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -26,5 +30,20 @@ public class AuthController {
     @ResponseStatus(HttpStatus.OK)
     public LoginResponseDTO login (@RequestBody LoginUserDTO loginUserDTO) {
         return authService.login(loginUserDTO);
+    }
+
+    @PostMapping("/refreshToken")
+    public LoginResponseDTO refreshToken(@RequestBody  RefreshTokenRequestDTO refreshTokenRequestDTO){
+        return refreshTokenService.findByToken(refreshTokenRequestDTO.getRefreshToken())
+                .map(refreshTokenService::verifyExpiration)
+                .map(RefreshToken::getUserInfo)
+                .map(userInfo -> {
+                    String accessToken = jwtUtil.generateToken(userInfo.getUsername(), userInfo.getRole().name());
+                    return LoginResponseDTO.builder()
+                            .token(accessToken)
+                            .uidToken(refreshTokenRequestDTO.getRefreshToken())
+                            .build();
+                }).orElseThrow(()-> new RuntimeException("refresh token no se encuentra en la base de datos"));
+
     }
 }

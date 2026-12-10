@@ -4,6 +4,7 @@ import com.perifiriatech.periferiatech.dto.CreateUserRequestDto;
 import com.perifiriatech.periferiatech.dto.LoginResponseDTO;
 import com.perifiriatech.periferiatech.dto.LoginUserDTO;
 import com.perifiriatech.periferiatech.dto.UserResponseDto;
+import com.perifiriatech.periferiatech.models.RefreshToken;
 import com.perifiriatech.periferiatech.models.Role;
 import com.perifiriatech.periferiatech.models.User;
 import com.perifiriatech.periferiatech.repositories.UserRepository;
@@ -24,6 +25,9 @@ public class AuthServiceImpl implements AuthService{
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private RefreshTokenService refreshTokenService;
     @Override
     public UserResponseDto registerUser(CreateUserRequestDto createUserRequestDto) {
         if (userRepository.existsByUsername(createUserRequestDto.getUsername()) || userRepository.existsByEmail(createUserRequestDto.getEmail())) {
@@ -55,10 +59,13 @@ public class AuthServiceImpl implements AuthService{
         }
 
         String token = jwtUtil.generateToken(existingUser.getUsername(), existingUser.getRole().name());
+        RefreshToken uidToken = refreshTokenService.createRefreshToken(existingUser.getUsername());
         return LoginResponseDTO.builder()
                 .email(existingUser.getEmail())
                 .username(existingUser.getUsername())
-                .token(token).build();
+                .token(token)
+                .uidToken(uidToken.getToken())
+                .build();
 
     }
 }
