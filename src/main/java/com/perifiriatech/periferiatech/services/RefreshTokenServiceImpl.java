@@ -24,7 +24,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService{
        RefreshToken refreshToken =  RefreshToken.builder()
                 .userInfo(userRepository.findByUsername(username).get())
                 .token(UUID.randomUUID().toString())
-                .expiryDate(Instant.now().plusMillis(60000)) //604800000
+                .expiryDate(Instant.now().plusMillis(604800000))
                 .build();
         return refreshTokenRepository.save(refreshToken);
     }
