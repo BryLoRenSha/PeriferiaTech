@@ -8,6 +8,7 @@ import com.perifiriatech.periferiatech.services.RefreshTokenService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -43,7 +44,7 @@ public class AuthController {
                             .token(accessToken)
                             .refreshToken(refreshTokenRequestDTO.getRefreshToken())
                             .build();
-                }).orElseThrow(()-> new RuntimeException("refresh token no se encuentra en la base de datos"));
+                }).orElseThrow(()-> new BadCredentialsException("refresh token no se encuentra en la base de datos"));
 
     }
 }
