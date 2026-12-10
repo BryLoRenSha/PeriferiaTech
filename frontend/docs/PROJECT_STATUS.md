@@ -92,6 +92,15 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   login. With the refresh token expired and the access token corrupted the client
   refreshed, received `401`, cleared the session and landed on `/admin/login` with
   empty storage — the dead-session path end to end.
+- Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
+  `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
+  minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE
+  expiryDate < :now` through `RefreshTokenRepository.deleteExpired`. A token that
+  expired at +60 s and was **never presented** answered `refresh token no se
+  encuentra en la base de datos` after two cron ticks instead of `El token ha
+  expirado`, so the row was physically deleted by the task rather than lazily by
+  `verifyExpiration`. This matters once rotation lands: an active admin then creates
+  one row per refresh.
 
 ## Configuration
 
@@ -104,11 +113,13 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 - Backend, owned by the API author: revert the refresh-token window from the
   60-second testing value to 7 days (`plusMillis(604800000)`) before shipping, or
-  every admin is signed out a minute after logging in. Optional product decisions,
-  in order of payoff: purge expired refresh-token rows on a schedule (today they
-  are only deleted when someone presents one, so abandoned rows stay forever),
-  rotate the refresh token on every use, and make the window slide instead of
-  expiring 7 days after login.
+  every admin is signed out a minute after logging in. The purge cron also needs a
+  production value (`0 * * * * *` is once a minute; hourly or daily is enough), and
+  `${jwt.cleanup-cron}` has no default, so a deployment missing the property fails to
+  start — `${JWT_CLEANUP_CRON:0 0 * * * *}` makes it overridable and safe. Optional
+  product decisions, in order of payoff: an index on `RefreshToken.expiryDate` once
+  the table grows, rotate the refresh token on every use, and make the window slide
+  instead of expiring 7 days after login.
 - Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
