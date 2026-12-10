@@ -16,6 +16,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | Styling | Plain CSS + design tokens in `src/styles/` (no Tailwind) |
 | Login `/admin/login` | `POST /api/auth/login`, session in `localStorage` under `periferiatech.admin.session`, client-side `role` claim check, `Mostrar`/`Ocultar` password toggle, inline field errors with focus management |
 | Route protection | `RequireAuth` guards every `/admin/**` route except `/admin/login`; admin pages sign out and redirect on `401`/`403` read from the status code (empty body for a missing or invalid token) |
+| Silent token refresh | `src/api/client.ts` owns the bearer: refreshes when the access token has ≤ 60 s left, retries an authorized call once after a `401`, single-flight across concurrent calls, merges the refresh response (`username`/`email` arrive `null`), ignores a refresh that lands after a logout or a newer login, and clears the session only when the refresh itself fails |
 | Admin list `/admin/productos` | `GET /api/admin/products` with 300 ms debounced `?name=`, active **and** inactive rows, thumbnails, USD price, stock, `Activo`/`Inactivo` badges, semantic table that stacks via a container query below 760px |
 | Admin delete | `DELETE /api/admin/products/{id}` behind a native `<dialog>` confirmation (`showModal()`, `autofocus` on Cancel, `::backdrop`) |
 | Admin create/edit `/admin/productos/nuevo`, `/admin/productos/:id/editar` | Shared form for `POST`/`PUT /api/admin/products`, `active` always sent, image upload through `POST /api/admin/image` with `image/*` + 2 MB checks and a 4–6 image rule, kept `publicId`s preserved on edit, success flash on return |
@@ -24,11 +25,12 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Verification
 
-- `npx vitest run` → 12 files / 69 tests passing (session helpers, API client,
+- `npx vitest run` → 12 files / 85 tests passing (session helpers, API client
+  including proactive and reactive token refresh and its stale-response guard,
   public catalog and detail, USD/WhatsApp utilities, route guard, login page,
   admin list + delete, admin form validation + upload + create, document titles).
 - `npx tsc -b` → clean.
-- `npx vite build` → success (`dist/` ≈ 299 kB JS / 93 kB gzip, 24 kB CSS).
+- `npx vite build` → success (`dist/` ≈ 300 kB JS / 94 kB gzip, 25 kB CSS).
 - Phase 1 visual pass: screenshots at 1376×768 and 390×844 against
   `.impeccable/mocks/comp-1.jpg` and `ref/detalle.jpg`.
 - Phase 2 live pass (backend on `:8080`, Vite on `:5173`): login with a real
@@ -81,6 +83,10 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Pending / Next Phase
 
+- Probe the refresh contract live: `POST /api/auth/refreshToken` is wired from the
+  owner's description only (the backend was down during implementation). Verify the
+  body `{"refreshToken":"<uuid>"}`, that the response really is the reused
+  `LoginResponseDTO` with `username`/`email` as `null`, and that both tokens rotate.
 - Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and

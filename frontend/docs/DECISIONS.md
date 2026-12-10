@@ -17,8 +17,9 @@ Decision log for the PeriferiaTech frontend (`frontend/` directory).
 | ADR-009 | Brand mark rendered as a chartreuse CSS mask | Accepted |
 | ADR-010 | One-link card with a stretched overlay; sold-out state rules | Accepted |
 | ADR-011 | Verification without a live backend (mock API + screenshots) | Accepted |
-| ADR-012 | Admin session in `localStorage` with client-side JWT `role` check | Accepted |
+| ADR-012 | Admin session in `localStorage` with client-side JWT `role` check | Accepted — refresh flow superseded by ADR-014 |
 | ADR-013 | Edit screen resolves the product from the admin list endpoint | Accepted |
+| ADR-014 | Client-owned bearer token with silent refresh-token renewal | Accepted |
 
 ---
 
@@ -97,7 +98,7 @@ Decision log for the PeriferiaTech frontend (`frontend/` directory).
 - **Decision**: `POST /api/auth/login` returns `{ username, email, token }`. The token is stored under the `periferiatech.admin.session` key in `localStorage` together with the account fields, and the `role` claim is decoded client-side (base64url payload, no signature verification). A token without `role: "ROLE_ADMIN"` is rejected at login instead of entering the panel.
 - **Authority is the status code, not the body**: a missing token returns `403` with an empty body and a valid non-admin token returns `403` with an `ErrorResponseDTO`, so every admin call clears the session and redirects to `/admin/login` on `401`/`403` without trying to parse the response. The login endpoint behaves the same way: wrong credentials are `401` per `API.md` §2, and the earlier build of the backend answered `403` because `SecurityConfig` did not permit the Spring error dispatch and re-filtered every controller `ResponseStatusException` into a `403`; that is fixed, and the client still accepts both codes so either deployment works. The public detail route follows the same rule: `404` per the contract, `403` also accepted, because on an unauthenticated read endpoint both mean "not available".
 - **Rejected tokens answer `401`**: the JWT filter writes the status itself, because a filter runs before the `DispatcherServlet` and therefore cannot delegate to an exception resolver — an unmatched resolver leaves the response uncommitted, which the container publishes as `200` with no body. Measured 2026-12-09: no token, a one-segment string, a three-segment string, a forged payload and a real token with a tampered signature all answer `401` with an `ErrorResponseDTO`, and a valid token answers `200`. The client maps `401` and `403` to a cleared session plus redirect.
-- **Rationale**: The backend is a stateless JWT API with no refresh flow and no `/me` endpoint, so the stored claims are the only session truth the SPA has. Decoding the payload is presentation logic (which screen to show); real authorization stays on the server, which is why a rejected token only ever results in a cleared session rather than a client-side permission decision.
+- **Rationale**: When this ADR was written the backend was a stateless JWT API with no refresh flow (ADR-014 adds one) and no `/me` endpoint, so the stored claims were the only session truth the SPA had. Decoding the payload is presentation logic (which screen to show); real authorization stays on the server, which is why a rejected token only ever results in a cleared session rather than a client-side permission decision.
 - **Trade-off**: `localStorage` is readable by any script on the origin, so the token must never be logged and XSS stays a first-order risk. Accepted for a two-role portfolio API with a short token lifetime; a later phase can move to an httpOnly cookie once the backend supports one.
 
 ## ADR-013: Edit Screen Resolves the Product from the Admin List Endpoint
@@ -106,6 +107,16 @@ Decision log for the PeriferiaTech frontend (`frontend/` directory).
 - **Decision**: The create and edit screens share one form component. Edit mode reads `GET /api/admin/products` and selects the product whose `id` matches the route param, then shows a `Producto no encontrado` state when the id is absent.
 - **Rationale**: `API.md` §4/§6 exposes no `GET /api/admin/products/{id}` — only the list, create, full update, and delete. Adding a backend route is outside this feature's scope, and the list is unpaginated and already returns `AdminProductResponseDTO` with the `images[].publicId` pairs the full-replacement `PUT` needs.
 - **Cost**: One extra list request per edit visit (the panel list is not cached across routes) and a wrong id costs a full list fetch before the not-found state. Acceptable while the catalog is small; revisit when pagination or an admin detail route appears, or when the list grows enough that selecting a single product from it becomes wasteful.
+
+## ADR-014: Client-Owned Bearer Token with Silent Refresh-Token Renewal
+
+- **Status**: Accepted
+- **Context**: The access token now lives 30 minutes, and every admin call carried `session.token` from component state. Patching a refresh into that shape leaves the page firing the pre-refresh token for the rest of the session, so the token plumbing itself has to move.
+- **Decision**: `src/api/client.ts` owns the bearer. Authorized calls (`adminProductsApi.*`) take no token argument; `request({ auth: true })` reads `readSession()`, refreshes when the access token has ≤ 60 s left, and retries once after a single `401`. All concurrent callers share one in-flight refresh (module-level promise). The refresh posts `{ refreshToken }` to `/api/auth/refreshToken` and **merges** the response, because the backend reuses `LoginResponseDTO` and sends `username`/`email` as `null`. `writeSession`/`clearSession` notify subscribers so `AuthProvider` mirrors a silent rotation, or a dead session, into React state.
+- **Failure policy**: any refresh failure clears the session and surfaces an `ApiError(401)`, which is exactly the code the pages already map to logout + redirect. A network failure therefore also ends the session — accepted, because the client cannot distinguish "server down" from "refresh token revoked" and the refresh token is the only thing extending the session.
+- **Stale-refresh guard**: the refresh captures the refresh token it sent and re-reads the store before writing. If the stored refresh token changed — a logout, or a login with another account, landed while the request was in flight — the response belongs to a session that no longer exists: it is neither written (that would resurrect a logged-out session or overwrite a newer login) nor allowed to clear the current one. It rejects as `401` instead.
+- **Guards unchanged**: `RequireAuth` still authenticates on `session !== null`. With refresh in place an expired access token is not a logout reason; only a `401` that survives the refresh attempt is.
+- **Trade-off**: a tab with a dead refresh token loses its session on the next call rather than on a timer, and a session persisted before this change has no `refreshToken`, so it degrades to the old "`401` means logout" behaviour until the next login. Both are preferable to a scheduled refresh loop or a hard logout on deploy.
 
 ## ADR-007: Brand Palette & Visual Reference Mockups
 

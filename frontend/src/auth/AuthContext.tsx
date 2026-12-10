@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -11,6 +12,7 @@ import {
   clearSession,
   isAdminToken,
   readSession,
+  subscribeToSession,
   writeSession,
   type Session,
 } from './session';
@@ -41,6 +43,14 @@ export function AuthProvider({ children, initialSession }: AuthProviderProps) {
     initialSession === undefined ? readSession() : initialSession,
   );
 
+  useEffect(() => {
+    // A test or story that injects `initialSession` owns the value; otherwise
+    // mirror the store so a silent refresh, or a session cleared by a dead
+    // refresh token, reaches the guard without a page reload.
+    if (initialSession !== undefined) return;
+    return subscribeToSession(() => setSession(readSession()));
+  }, [initialSession]);
+
   const login = useCallback(async (username: string, password: string) => {
     const response = await authApi.login(username, password);
     if (!isAdminToken(response.token)) {
@@ -51,6 +61,9 @@ export function AuthProvider({ children, initialSession }: AuthProviderProps) {
       email: response.email,
       token: response.token,
     };
+    if (typeof response.refreshToken === 'string' && response.refreshToken) {
+      next.refreshToken = response.refreshToken;
+    }
     writeSession(next);
     setSession(next);
   }, []);

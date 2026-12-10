@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearSession,
   decodeJwtPayload,
   isAdminToken,
   readSession,
+  subscribeToSession,
   writeSession,
   type Session,
 } from './session';
@@ -61,5 +62,43 @@ describe('session storage', () => {
   it('ignores corrupted storage', () => {
     localStorage.setItem('periferiatech.admin.session', '{not-json');
     expect(readSession()).toBeNull();
+  });
+
+  it('keeps the refresh token', () => {
+    writeSession({ ...session, refreshToken: 'rt-1' });
+
+    expect(readSession()).toEqual({ ...session, refreshToken: 'rt-1' });
+  });
+
+  it('drops a refresh token that is not a string', () => {
+    localStorage.setItem(
+      'periferiatech.admin.session',
+      JSON.stringify({ ...session, refreshToken: 42 }),
+    );
+
+    expect(readSession()).toEqual(session);
+  });
+
+  it('still reads a session stored before refresh tokens existed', () => {
+    localStorage.setItem('periferiatech.admin.session', JSON.stringify(session));
+
+    expect(readSession()).toEqual(session);
+  });
+});
+
+describe('subscribeToSession', () => {
+  it('notifies on write and clear, and stops after unsubscribe', () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeToSession(listener);
+
+    writeSession(session);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    clearSession();
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    writeSession(session);
+    expect(listener).toHaveBeenCalledTimes(2);
   });
 });

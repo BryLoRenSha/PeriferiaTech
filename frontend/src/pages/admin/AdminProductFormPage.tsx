@@ -37,8 +37,7 @@ function isAuthError(error: unknown): boolean {
 export function AdminProductFormPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { session, logout } = useAuth();
-  const token = session?.token ?? '';
+  const { logout } = useAuth();
 
   const productId = id ? Number(id) : null;
   const isEdit =
@@ -81,7 +80,7 @@ export function AdminProductFormPage() {
     setLoadStatus('loading');
 
     adminProductsApi
-      .list(token, undefined, controller.signal)
+      .list(undefined, controller.signal)
       .then((data) => {
         const found = data.find((product) => product.id === productId);
         if (!found) {
@@ -110,7 +109,7 @@ export function AdminProductFormPage() {
       });
 
     return () => controller.abort();
-  }, [isEdit, productId, token, reloadKey, logout, navigate]);
+  }, [isEdit, productId, reloadKey, logout, navigate]);
 
   async function handleFiles(files: File[]) {
     if (files.length === 0) return;
@@ -136,7 +135,7 @@ export function AdminProductFormPage() {
     setUploading(true);
     try {
       for (const file of files) {
-        const uploaded = await adminProductsApi.uploadImage(token, file);
+        const uploaded = await adminProductsApi.uploadImage(file);
         setImages((current) => [...current, uploaded]);
       }
       clearFieldError('images');
@@ -225,9 +224,9 @@ export function AdminProductFormPage() {
     setSubmitting(true);
     try {
       if (isEdit && productId !== null) {
-        await adminProductsApi.update(token, productId, payload);
+        await adminProductsApi.update(productId, payload);
       } else {
-        await adminProductsApi.create(token, payload);
+        await adminProductsApi.create(payload);
       }
       navigate('/admin/productos', {
         replace: true,

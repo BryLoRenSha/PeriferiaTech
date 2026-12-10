@@ -2,9 +2,35 @@ export interface Session {
   username: string;
   email: string;
   token: string;
+  /**
+   * Long-lived token used to mint a new access token. Optional so a session
+   * stored before refresh tokens existed still reads back and degrades to the
+   * old "401 means logout" behavior.
+   */
+  refreshToken?: string;
 }
 
 const SESSION_KEY = 'periferiatech.admin.session';
+
+type SessionListener = () => void;
+
+const listeners = new Set<SessionListener>();
+
+/**
+ * Notifies when the stored session changes outside React (a silent token
+ * refresh, or a session cleared because the refresh token died), so
+ * `AuthProvider` can mirror it into state.
+ */
+export function subscribeToSession(listener: SessionListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notify(): void {
+  for (const listener of [...listeners]) listener();
+}
 
 export function decodeJwtPayload(
   token: string,
@@ -44,11 +70,16 @@ export function readSession(): Session | null {
     ) {
       return null;
     }
-    return {
+
+    const session: Session = {
       username: parsed.username,
       email: parsed.email,
       token: parsed.token,
     };
+    if (typeof parsed.refreshToken === 'string') {
+      session.refreshToken = parsed.refreshToken;
+    }
+    return session;
   } catch {
     return null;
   }
@@ -56,8 +87,10 @@ export function readSession(): Session | null {
 
 export function writeSession(session: Session): void {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  notify();
 }
 
 export function clearSession(): void {
   localStorage.removeItem(SESSION_KEY);
+  notify();
 }

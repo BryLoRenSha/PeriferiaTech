@@ -25,8 +25,7 @@ function isAuthError(error: unknown): boolean {
 
 export function AdminProductsPage() {
   useDocumentTitle('Productos');
-  const { session, logout } = useAuth();
-  const token = session?.token ?? '';
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const flash = (location.state as { flash?: string } | null)?.flash;
@@ -48,7 +47,7 @@ export function AdminProductsPage() {
     setStatus('loading');
 
     adminProductsApi
-      .list(token, debouncedSearch || undefined, controller.signal)
+      .list(debouncedSearch || undefined, controller.signal)
       .then((data) => {
         setProducts(data);
         setStatus('ready');
@@ -66,7 +65,7 @@ export function AdminProductsPage() {
       });
 
     return () => controller.abort();
-  }, [token, debouncedSearch, reloadKey, logout, navigate]);
+  }, [debouncedSearch, reloadKey, logout, navigate]);
 
   async function handleConfirmDelete() {
     if (!pendingDelete) return;
@@ -75,7 +74,7 @@ export function AdminProductsPage() {
     setActionError(null);
 
     try {
-      await adminProductsApi.remove(token, pendingDelete.id);
+      await adminProductsApi.remove(pendingDelete.id);
       setProducts((current) =>
         current.filter((product) => product.id !== pendingDelete.id),
       );

@@ -4,13 +4,23 @@ import type {
   ImageUploadResponse,
   LoginResponse,
   ProductResponse,
+  RefreshTokenResponse,
 } from './types';
+import {
+  clearSession,
+  decodeJwtPayload,
+  readSession,
+  writeSession,
+} from '../auth/session';
 
 const DEFAULT_BASE_URL = 'http://localhost:8080';
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_URL || DEFAULT_BASE_URL
 ).replace(/\/+$/, '');
+
+/** Refresh this long before the access token actually expires. */
+const REFRESH_SKEW_MS = 60_000;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -28,16 +38,31 @@ interface RequestOptions {
   method?: string;
   body?: unknown;
   formData?: FormData;
-  token?: string | null;
+  /** Sends the stored bearer token and refreshes it when needed. */
+  auth?: boolean;
   signal?: AbortSignal;
 }
 
-async function request<T>(
+/**
+ * The stored session was replaced or cleared while a refresh was in flight, so
+ * the response belongs to a session that no longer exists. It must neither be
+ * written (that would resurrect a logged-out session or overwrite a new login)
+ * nor clear the current one.
+ */
+class SessionChangedError extends ApiError {
+  constructor() {
+    super(401, 'La sesión cambió mientras se renovaba el token.');
+    this.name = 'SessionChangedError';
+  }
+}
+
+async function send<T>(
   path: string,
-  options: RequestOptions = {},
+  options: RequestOptions,
+  token?: string | null,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   let body: BodyInit | undefined;
   if (options.formData) {
@@ -75,6 +100,89 @@ async function request<T>(
   return (parsed ?? undefined) as T;
 }
 
+function isAccessTokenExpiringSoon(token: string): boolean {
+  const exp = decodeJwtPayload(token)?.exp;
+  // An opaque or undecodable token gives no deadline: fall back to the 401 path.
+  if (typeof exp !== 'number') return false;
+  return exp * 1000 - Date.now() <= REFRESH_SKEW_MS;
+}
+
+let refreshInFlight: Promise<string> | null = null;
+
+/**
+ * Exchanges the stored refresh token for a new access token and persists the
+ * rotated pair. Concurrent callers share one request. Any failure clears the
+ * session: without a usable refresh token the admin surface cannot continue.
+ */
+async function refreshAccessToken(): Promise<string> {
+  const current = readSession();
+  if (!current?.refreshToken) {
+    throw new ApiError(401, 'La sesión no tiene refresh token.');
+  }
+
+  const sentRefreshToken = current.refreshToken;
+
+  refreshInFlight ??= (async () => {
+    const response = await send<RefreshTokenResponse>('/api/auth/refreshToken', {
+      method: 'POST',
+      body: { refreshToken: sentRefreshToken },
+    });
+
+    const latest = readSession();
+    if (!latest || latest.refreshToken !== sentRefreshToken) {
+      throw new SessionChangedError();
+    }
+
+    if (typeof response?.token !== 'string' || response.token.length === 0) {
+      throw new ApiError(401, 'El servidor no devolvió un access token.');
+    }
+
+    writeSession({
+      username: response.username ?? current.username,
+      email: response.email ?? current.email,
+      token: response.token,
+      refreshToken: response.refreshToken ?? sentRefreshToken,
+    });
+
+    return response.token;
+  })();
+
+  try {
+    return await refreshInFlight;
+  } catch (cause) {
+    if (!(cause instanceof SessionChangedError)) clearSession();
+    throw cause instanceof ApiError
+      ? cause
+      : new ApiError(401, 'La sesión expiró. Inicia sesión de nuevo.');
+  } finally {
+    refreshInFlight = null;
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  if (!options.auth) return send<T>(path, options);
+
+  const session = readSession();
+  const canRefresh = Boolean(session?.refreshToken);
+  let token = session?.token ?? null;
+
+  if (token && canRefresh && isAccessTokenExpiringSoon(token)) {
+    token = await refreshAccessToken();
+  }
+
+  try {
+    return await send<T>(path, options, token);
+  } catch (cause) {
+    if (!canRefresh || !(cause instanceof ApiError) || cause.status !== 401) {
+      throw cause;
+    }
+    return send<T>(path, options, await refreshAccessToken());
+  }
+}
+
 export const productsApi = {
   list: (name?: string, signal?: AbortSignal) =>
     request<ProductResponse[]>(
@@ -96,34 +204,34 @@ export const authApi = {
 };
 
 export const adminProductsApi = {
-  list: (token: string, name?: string, signal?: AbortSignal) =>
+  list: (name?: string, signal?: AbortSignal) =>
     request<AdminProductResponse[]>(
       `/api/admin/products${name ? `?name=${encodeURIComponent(name)}` : ''}`,
-      { token, signal },
+      { auth: true, signal },
     ),
-  create: (token: string, payload: AdminProductRequest) =>
+  create: (payload: AdminProductRequest) =>
     request<AdminProductResponse>('/api/admin/products', {
       method: 'POST',
-      token,
+      auth: true,
       body: payload,
     }),
-  update: (token: string, id: number, payload: AdminProductRequest) =>
+  update: (id: number, payload: AdminProductRequest) =>
     request<AdminProductResponse>(`/api/admin/products/${id}`, {
       method: 'PUT',
-      token,
+      auth: true,
       body: payload,
     }),
-  remove: (token: string, id: number) =>
+  remove: (id: number) =>
     request<void>(`/api/admin/products/${id}`, {
       method: 'DELETE',
-      token,
+      auth: true,
     }),
-  uploadImage: (token: string, file: File) => {
+  uploadImage: (file: File) => {
     const form = new FormData();
     form.append('file', file);
     return request<ImageUploadResponse>('/api/admin/image', {
       method: 'POST',
-      token,
+      auth: true,
       formData: form,
     });
   },
