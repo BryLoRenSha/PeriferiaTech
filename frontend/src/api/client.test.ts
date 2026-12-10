@@ -423,6 +423,19 @@ describe('token refresh', () => {
     expect(readSession()).toBeNull();
   });
 
+  it('keeps the session when the refresh cannot reach the server', async () => {
+    const session = { ...storedSession, token: tokenExpiringIn(10) };
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+    writeSession(session);
+
+    await expect(adminProductsApi.list()).rejects.toBeInstanceOf(TypeError);
+
+    expect(readSession()).toEqual(session);
+  });
+
   it('does not resurrect the session when the refresh lands after logout', async () => {
     const rotated = tokenExpiringIn(1800);
     let release!: (value: Response) => void;

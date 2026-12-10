@@ -150,10 +150,13 @@ async function refreshAccessToken(): Promise<string> {
   try {
     return await refreshInFlight;
   } catch (cause) {
-    if (!(cause instanceof SessionChangedError)) clearSession();
-    throw cause instanceof ApiError
-      ? cause
-      : new ApiError(401, 'La sesión expiró. Inicia sesión de nuevo.');
+    // The server answered: the refresh token is dead, so is the session.
+    // A transport failure proves nothing about the token — keep the session and
+    // let the page offer Retry instead of signing the admin out.
+    if (cause instanceof ApiError && !(cause instanceof SessionChangedError)) {
+      clearSession();
+    }
+    throw cause;
   } finally {
     refreshInFlight = null;
   }

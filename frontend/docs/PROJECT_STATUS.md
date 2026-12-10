@@ -25,7 +25,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Verification
 
-- `npx vitest run` → 12 files / 85 tests passing (session helpers, API client
+- `npx vitest run` → 12 files / 86 tests passing (session helpers, API client
   including proactive and reactive token refresh and its stale-response guard,
   public catalog and detail, USD/WhatsApp utilities, route guard, login page,
   admin list + delete, admin form validation + upload + create, document titles).
@@ -73,6 +73,19 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   `/admin/login` instead of blanking the panel, and a real token renders the
   table. Note that "no token" moved from `403` to `401` in this pass; the client
   maps both to a cleared session plus redirect.
+- Refresh-token live pass (backend on `:8080`, Vite on `:5173`, headless Edge over
+  CDP). Measured 2026-12-10: `POST /api/auth/refreshToken` answers `200` with
+  `{"username":null,"email":null,"token":"<jwt>","refreshToken":"<same uuid>"}`,
+  the access token carries `exp` 30 min ahead and its payload is
+  `{sub, role, exp}`, the refresh token is **not** rotated and its 7-day window is
+  fixed at login (`expiryDate = now + 604800000`), and an unknown or empty refresh
+  token answers **`500`** because the controller and `verifyExpiration` throw a
+  bare `RuntimeException`. In the browser: logging in stores all four session
+  fields and renders the 3-row panel; after corrupting the stored access token and
+  reloading `/admin/productos`, the client refreshed, replayed the call and
+  rendered the same 3 rows with `username` still `admin3` and a fresh 30-minute
+  token, proving the merge and the replay end to end without a redirect to the
+  login.
 
 ## Configuration
 
@@ -83,10 +96,12 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Pending / Next Phase
 
-- Probe the refresh contract live: `POST /api/auth/refreshToken` is wired from the
-  owner's description only (the backend was down during implementation). Verify the
-  body `{"refreshToken":"<uuid>"}`, that the response really is the reused
-  `LoginResponseDTO` with `username`/`email` as `null`, and that both tokens rotate.
+- Backend, owned by the API author: an unknown or expired refresh token answers
+  `500` (`RuntimeException` in `AuthController.refreshToken` and in
+  `verifyExpiration`); it should answer `401` with `ErrorResponseDTO` so the client
+  can tell a dead session from a broken server without the current "any answer means
+  dead session" rule. Two optional product decisions: rotate the refresh token on
+  every use, and make the 7-day window slide instead of expiring 7 days after login.
 - Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
