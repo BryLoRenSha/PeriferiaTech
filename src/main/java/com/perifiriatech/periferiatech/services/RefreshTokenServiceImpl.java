@@ -4,6 +4,7 @@ import com.perifiriatech.periferiatech.models.RefreshToken;
 import com.perifiriatech.periferiatech.repositories.RefreshTokenRepository;
 import com.perifiriatech.periferiatech.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -23,7 +24,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService{
        RefreshToken refreshToken =  RefreshToken.builder()
                 .userInfo(userRepository.findByUsername(username).get())
                 .token(UUID.randomUUID().toString())
-                .expiryDate(Instant.now().plusMillis(604800000))
+                .expiryDate(Instant.now().plusMillis(60000)) //604800000
                 .build();
         return refreshTokenRepository.save(refreshToken);
     }
@@ -37,7 +38,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService{
     public RefreshToken verifyExpiration(RefreshToken token){
         if (token.getExpiryDate().compareTo(Instant.now())<0){
             refreshTokenRepository.delete(token);
-            throw new RuntimeException(token.getToken() + "El token ha expirado");
+            throw new BadCredentialsException(token.getToken() + "El token ha expirado");
         }
         return token;
     }
