@@ -6,7 +6,7 @@ import {
   readStoredTheme,
   toggleTheme,
   type Theme,
-} from '../../lib/theme';
+} from '../lib/theme';
 
 /**
  * Two-state switch between the shipped palette and the deeper near-black one.
@@ -44,7 +44,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="button button--ghost button--small theme-toggle"
+      className="button button--ghost theme-toggle"
       onClick={handleToggle}
       aria-pressed={isDeep}
       title={isDeep ? 'Volver al tema original' : 'Modo oscuro profundo'}

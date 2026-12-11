@@ -5,6 +5,7 @@ import {
   PRODUCT_CATEGORIES,
   type CategoryFilter,
 } from '../api/types';
+import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderProps {
   search?: string;
@@ -97,6 +98,8 @@ export function Header({
             />
           </svg>
         </div>
+
+        <ThemeToggle />
 
         <form className="search" role="search" onSubmit={handleSubmit}>
           <label className="visually-hidden" htmlFor="catalog-search">

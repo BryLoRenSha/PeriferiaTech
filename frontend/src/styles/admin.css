@@ -62,14 +62,17 @@
   color: var(--chartreuse);
 }
 
-/* Deep-theme switch: square icon button, filled moon while the deeper palette is on.
-   Scoped to the topbar so the box rules beat `.button--small`, which is declared later. */
-.admin-topbar .theme-toggle {
+/* Shared theme switch: square icon button, filled moon while the deeper palette is
+   on. `.theme-toggle.button` keeps the box rules above `.button`'s padding and
+   margin no matter where each stylesheet lands in the bundle. */
+.theme-toggle.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 36px;
   min-width: 36px;
+  min-height: 36px;
+  margin-top: 0;
   padding: 0;
   color: var(--ink-muted);
   transition:
@@ -77,11 +80,11 @@
     border-color var(--dur-base) var(--ease-out);
 }
 
-.admin-topbar .theme-toggle:hover {
+.theme-toggle.button:hover {
   color: var(--chartreuse);
 }
 
-.admin-topbar .theme-toggle[aria-pressed='true'] {
+.theme-toggle.button[aria-pressed='true'] {
   color: var(--chartreuse);
   border-color: var(--line-strong);
 }
