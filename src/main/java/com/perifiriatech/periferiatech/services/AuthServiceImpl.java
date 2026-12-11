@@ -33,12 +33,18 @@ public class AuthServiceImpl implements AuthService{
         if (userRepository.existsByUsername(createUserRequestDto.getUsername()) || userRepository.existsByEmail(createUserRequestDto.getEmail())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+
+
         User user = new User();
         user.setRole(Role.ROLE_USER);
         user.setUsername(createUserRequestDto.getUsername());
         user.setEmail(createUserRequestDto.getEmail());
         user.setPassword(passwordEncoder.encode(createUserRequestDto.getPassword()));
         user.setActive(true);
+
+        if(createUserRequestDto.getRole().equals(Role.ROLE_ADMIN)){
+            user.setRole(Role.ROLE_ADMIN);
+        }
 
         User savedUser = userRepository.save(user);
         return UserResponseDto.builder()
