@@ -22,7 +22,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | Admin delete | `DELETE /api/admin/products/{id}` behind a native `<dialog>` confirmation (`showModal()`, `autofocus` on Cancel, `::backdrop`) |
 | Admin create/edit `/admin/productos/nuevo`, `/admin/productos/:id/editar` | Shared form for `POST`/`PUT /api/admin/products`, `active` always sent, image upload through `POST /api/admin/image` with `image/*` + 2 MB checks and a 4–6 image rule, kept `publicId`s preserved on edit, success flash on return |
 | Document title | `useDocumentTitle` writes `<page> — PeriferiaTech` per route (product name on detail, `Producto no disponible` when it is not, `Productos`, `Nuevo producto`, `Editar producto`, `Iniciar sesión`, `Página no encontrada`); the catalog keeps the `index.html` title |
-| Docs | `DESIGN.md` (admin surface), `.impeccable/design.json`, `docs/DECISIONS.md` (ADR-012, ADR-013), `AGENTS.md`, `odd/tasks/*.md` |
+| Docs | `DESIGN.md` (admin surface), `.impeccable/design.json`, `docs/DECISIONS.md` (ADR-012 to ADR-015), `AGENTS.md`, `odd/tasks/*.md` |
 
 ## Verification
 
@@ -95,9 +95,9 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   refreshed, received `401`, cleared the session and landed on `/admin/login` with
   empty storage — the dead-session path end to end.
 - Description formatting verified live 2026-12-11 (backend on `:8080`, Vite on
-  `:5173`, headless Edge over CDP). The public detail for product 1 now renders
+  `:5173`, headless Edge over CDP). The public detail for product 1 renders
   `.detail__desc` as a `div` with `white-space: pre-line` and **7 paragraphs**
-  from a 1 261-character description that used to collapse into one; no `##` or
+  where the single `<p>` used to collapse the whole value into one; no `##` or
   `**` leaks, all 5 catalog cards print a syntax-free excerpt, and the admin
   create form renders the toolbar (`role="toolbar"`, `focusgroup="toolbar wrap"`,
   `aria-controls`, two labelled groups and a vertical separator) with a preview
@@ -106,14 +106,19 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   Negrita over a selection produced `**Sensor**` with `aria-pressed="true"`,
   focus stayed in the textarea, and clicking it again with the caret inside
   restored the plain text, so the suppressed `mousedown` keeps the selection.
-  The credentials documented in `API.md` (`admin@periferiatech.com` / `Admin1234`)
-  answer `401`; the owner's `admin1` account works, and a real form login
-  (`POST /api/auth/login` → `200` with `username`/`email`/`token`/`refreshToken`)
+  A real form login with the account `API.md` §2 now documents (`admin1`,
+  `POST /api/auth/login` → `200` with `username`/`email`/`token`/`refreshToken`)
   reached the 5-row panel and the edit form for product 1, which loaded its
-  1 238-character description and rendered 7 clean preview paragraphs. Bold over a
-  selection produced `**AJAZZ**` with `aria-pressed="true"` and a preview
-  `<strong>`, and a second click with the caret inside restored the exact original
-  text; nothing was submitted, so no product was written.
+  description into the toolbar and preview; bold toggled both ways there and
+  nothing was submitted. The pair §2 used to list (`admin@periferiatech.com` /
+  `Admin1234`) answers `401`, so the contract was corrected rather than the reader
+  being left to guess.
+- The owner then saved a formatted description for product 1 from the panel, so
+  that is the first real formatted value in the database. Re-checked on the live
+  data, where all five descriptions now carry `**` runs (10-12 markers each):
+  each of the five details renders 6-8 paragraphs and 5-6 `<strong>` runs with no
+  literal markers, and every catalog card prints the same text flattened and
+  marker-free.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE
