@@ -165,6 +165,39 @@ describe('ProductDetailPage', () => {
     );
   });
 
+  it('renders the description formatting instead of one flat paragraph', async () => {
+    getMock.mockResolvedValue({
+      ...mouse,
+      description:
+        '## Especificaciones\n**Sensor** PAW3395\n\n> Garantía de 6 meses\n- Peso 49 g',
+    });
+    renderPage();
+    await screen.findByRole('heading', { name: 'Mouse VXE Dragonfly R1' });
+
+    const desc = document.querySelector<HTMLElement>('.detail__desc');
+    expect(desc).not.toBeNull();
+    expect(desc?.querySelector('h2')?.textContent).toBe('Especificaciones');
+    expect(desc?.querySelector('strong')?.textContent).toBe('Sensor');
+    expect(desc?.querySelector('blockquote')?.textContent).toContain(
+      'Garantía de 6 meses',
+    );
+    expect(desc?.querySelectorAll('li')).toHaveLength(1);
+    expect(desc?.textContent).not.toContain('##');
+    expect(desc?.textContent).not.toContain('**');
+  });
+
+  it('keeps the line breaks of a multi-line description', async () => {
+    getMock.mockResolvedValue({
+      ...mouse,
+      description: 'Peso: 49 g\nSensor: PAW3395',
+    });
+    renderPage();
+    await screen.findByRole('heading', { name: 'Mouse VXE Dragonfly R1' });
+
+    const paragraph = document.querySelector<HTMLElement>('.detail__desc p');
+    expect(paragraph?.textContent).toBe('Peso: 49 g\nSensor: PAW3395');
+  });
+
   it('titles the document with the product name once it loads', async () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Mouse VXE Dragonfly R1' });

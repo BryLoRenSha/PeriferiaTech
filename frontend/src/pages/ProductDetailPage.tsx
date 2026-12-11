@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ApiError, productsApi } from '../api/client';
 import { CATEGORY_LABELS, type ProductResponse } from '../api/types';
 import { Header } from '../components/Header';
+import { DescriptionMarkdown } from '../lib/markdown';
 import { formatStock, formatUsd, isSoldOut } from '../lib/format';
 import { WHATSAPP_NUMBER, buildPurchaseMessage, buildWhatsAppUrl } from '../lib/whatsapp';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
@@ -177,7 +178,10 @@ export function ProductDetailPage() {
               </span>
 
               <h1 className="detail__title">{product.name}</h1>
-              <p className="detail__desc">{product.description}</p>
+              <DescriptionMarkdown
+                text={product.description}
+                className="detail__desc"
+              />
 
               <p className={`detail__price${soldOut ? ' detail__price--muted' : ''}`}>
                 <span>{formatUsd(product.price)}</span>

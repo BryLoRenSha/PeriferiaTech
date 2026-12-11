@@ -630,6 +630,43 @@
   color: var(--ink-muted);
   font-size: 17px;
   line-height: 1.6;
+  /* The admin writes a plain-text description; keep its single line breaks. */
+  white-space: pre-line;
+}
+
+.detail__desc > * + * {
+  margin-top: 0.85em;
+}
+
+.detail__desc h2 {
+  color: var(--ink);
+  font-size: 1.12em;
+}
+
+.detail__desc h3 {
+  color: var(--ink);
+  font-size: 1em;
+}
+
+.detail__desc strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.detail__desc ul {
+  padding-inline-start: 1.15em;
+  list-style: disc;
+}
+
+.detail__desc li + li {
+  margin-top: 0.3em;
+}
+
+.detail__desc blockquote {
+  padding-inline-start: 0.85em;
+  border-inline-start: 2px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 0.9em;
 }
 
 .detail__price {

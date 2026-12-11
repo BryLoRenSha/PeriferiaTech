@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type ProductResponse } from '../api/types';
 import { formatUsd, isSoldOut } from '../lib/format';
+import { descriptionToPlainText } from '../lib/markdown';
 import { SafeImage } from './SafeImage';
 
 interface ProductCardProps {
@@ -44,7 +45,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </Link>
         </h2>
 
-        <p className="card__desc">{product.description}</p>
+        <p className="card__desc">{descriptionToPlainText(product.description)}</p>
 
         <div className="card__footer">
           <p className="card__price">

@@ -41,6 +41,18 @@ describe('ProductCard', () => {
     expect(screen.getByText('Ver detalle')).toBeInTheDocument();
   });
 
+  it('shows the description as an excerpt, without markup syntax', () => {
+    renderCard({
+      ...inStock,
+      description: '## Ficha\n**Sensor** PAW3395\n- Peso 49 g',
+    });
+
+    expect(
+      screen.getByText('Ficha Sensor PAW3395 Peso 49 g'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/##/)).not.toBeInTheDocument();
+  });
+
   it('keeps the priority image eager and the rest lazy', () => {
     const { container } = renderCard({
       ...inStock,
