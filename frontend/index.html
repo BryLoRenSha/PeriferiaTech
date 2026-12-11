@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <!-- Applies the stored deep theme before first paint, so there is no flash. -->
+    <script>
+      try {
+        if (localStorage.getItem('periferiatech:theme') === 'deep') {
+          document.documentElement.dataset.theme = 'deep';
+        }
+      } catch {}
+    </script>
     <meta
       name="description"
       content="Catálogo de periféricos PeriferiaTech: teclados, ratones, audífonos y headsets. Compra directo por WhatsApp."

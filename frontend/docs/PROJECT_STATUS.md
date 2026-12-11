@@ -15,6 +15,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | Description formatting | `src/lib/markdown.tsx` parses a five-rule subset (`**bold**`, `*italic*`, `## title`, `> note`, `- list`) into React elements, never HTML, so a description keeps its line breaks and emphasis on the detail page; catalog cards print a syntax-free excerpt from the same parser. Admin gets a toolbar (single tab stop, `aria-pressed`, arrow keys) over a plain textarea plus a live preview |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
 | Styling | Plain CSS + design tokens in `src/styles/` (no Tailwind) |
+| Deep theme | Opt-in second palette (`<html data-theme="deep">`) of near-black green surfaces (`#040f00`), toggled by a 36×36 moon button in the admin topbar next to `Cerrar sesión`; the shipped palette stays the default, the choice persists in `localStorage` (`periferiatech:theme`) and an inline `index.html` script applies it before first paint |
 | Login `/admin/login` | `POST /api/auth/login`, session in `localStorage` under `periferiatech.admin.session`, client-side `role` claim check, `Mostrar`/`Ocultar` password toggle, inline field errors with focus management |
 | Route protection | `RequireAuth` guards every `/admin/**` route except `/admin/login`; admin pages sign out and redirect on `401`/`403` read from the status code (empty body for a missing or invalid token) |
 | Silent token refresh | `src/api/client.ts` owns the bearer: refreshes when the access token has ≤ 60 s left, retries an authorized call once after a `401`, single-flight across concurrent calls, merges the refresh response (`username`/`email` arrive `null`), ignores a refresh that lands after a logout or a newer login, and clears the session only when the refresh itself fails |
@@ -22,17 +23,18 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | Admin delete | `DELETE /api/admin/products/{id}` behind a native `<dialog>` confirmation (`showModal()`, `autofocus` on Cancel, `::backdrop`) |
 | Admin create/edit `/admin/productos/nuevo`, `/admin/productos/:id/editar` | Shared form for `POST`/`PUT /api/admin/products`, `active` always sent, image upload through `POST /api/admin/image` with `image/*` + 2 MB checks and a 4–6 image rule, kept `publicId`s preserved on edit, success flash on return |
 | Document title | `useDocumentTitle` writes `<page> — PeriferiaTech` per route (product name on detail, `Producto no disponible` when it is not, `Productos`, `Nuevo producto`, `Editar producto`, `Iniciar sesión`, `Página no encontrada`); the catalog keeps the `index.html` title |
-| Docs | `DESIGN.md` (admin surface), `.impeccable/design.json`, `docs/DECISIONS.md` (ADR-012 to ADR-015), `AGENTS.md`, `odd/tasks/*.md` |
+| Docs | `DESIGN.md` (admin surface), `.impeccable/design.json`, `docs/DECISIONS.md` (ADR-012 to ADR-016), `AGENTS.md`, `odd/tasks/*.md` |
 
 ## Verification
 
-- `npx vitest run` → 14 files / 110 tests passing (session helpers, API client
+- `npx vitest run` → 16 files / 121 tests passing (session helpers, API client
   including proactive and reactive token refresh and its stale-response guard,
   public catalog and detail, the description parser and its catalog excerpt,
-  the admin description editor, USD/WhatsApp utilities, route guard, login page,
-  admin list + delete, admin form validation + upload + create, document titles).
+  the admin description editor, the theme helpers and the theme toggle, USD/WhatsApp
+  utilities, route guard, login page, admin list + delete, admin form validation +
+  upload + create, document titles).
 - `npx tsc -b` → clean.
-- `npx vite build` → success (`dist/` ≈ 306 kB JS / 96 kB gzip, 27 kB CSS).
+- `npx vite build` → success (`dist/` ≈ 307.8 kB JS / 96.3 kB gzip, 27.6 kB CSS).
 - Phase 1 visual pass: screenshots at 1376×768 and 390×844 against
   `.impeccable/mocks/comp-1.jpg` and `ref/detalle.jpg`.
 - Phase 2 live pass (backend on `:8080`, Vite on `:5173`): login with a real
@@ -119,6 +121,26 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   each of the five details renders 6-8 paragraphs and 5-6 `<strong>` runs with no
   literal markers, and every catalog card prints the same text flattened and
   marker-free.
+- Deep theme verified live 2026-12-11 (backend on `:8080`, Vite on `:5173`, headless
+  Edge over CDP, real form login as `admin1`). The toggle renders 36×36 inside
+  `.admin-topbar__session` as the sibling right before `Cerrar sesión`, with
+  `aria-pressed="false"` and the accessible name `Activar modo oscuro profundo`.
+  One click set `<html data-theme="deep">`, wrote `periferiatech:theme=deep`, flipped
+  `aria-pressed` to `true` with the name `Desactivar modo oscuro profundo`, and moved
+  `--gunmetal-900` from `#00272b` to `#040f00`; `body` computed
+  `rgb(4, 15, 0)` and the topbar `linear-gradient(rgb(11, 29, 4), rgb(5, 15, 1))`.
+  The public catalog and the product detail inherited it with no toggle visible
+  there, the detail still rendered its 7 paragraphs and 6 `<strong>` runs with no
+  literal markers, and a reload kept the theme (`data-theme="deep"` observed while
+  `document.readyState` was still `interactive`). `dist/index.html` places the inline
+  script on line 8 and the module bundle on line 21, so the attribute lands during
+  head parsing. Contrast on `#040f00`: ink 17.68:1, ink-muted 8.84:1, ink-faint
+  5.98:1 — none below the shipped palette's own 7.16:1 / 4.85:1. The capture also
+  caught a real defect: the icon measured 6×18 instead of 18×18 because
+  `.button--small`'s `padding: 8px 14px` is declared after the toggle block at equal
+  specificity and won, leaving a 6 px content box; scoping the box rules to
+  `.admin-topbar .theme-toggle` with `padding: 0` fixed it, re-measured at 18×18 in
+  both states.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import { ThemeToggle } from './ThemeToggle';
 
 export function AdminLayout() {
   const { session, logout } = useAuth();
@@ -27,6 +28,7 @@ export function AdminLayout() {
           <Link className="admin-topbar__link" to="/">
             Ver catálogo
           </Link>
+          <ThemeToggle />
           <button
             type="button"
             className="button button--ghost button--small"

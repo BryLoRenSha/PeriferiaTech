@@ -49,3 +49,28 @@
   --dur-fast: 160ms;
   --dur-base: 240ms;
 }
+
+/*
+ * Opt-in deeper palette (`<html data-theme="deep">`): near-black surfaces with a
+ * green cast. Every other token (ink, accents, geometry, type) is inherited from
+ * `:root`, and the shipped palette stays the default so nothing changes for a
+ * visitor who never touches the switch.
+ */
+:root[data-theme='deep'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --gunmetal-950: #000502;
+  --gunmetal-900: #040f00;
+  --gunmetal-850: #081703;
+  --gunmetal-800: #0b1d04;
+  --gunmetal-700: #122806;
+
+  /* Lines & depth: slightly stronger alphas keep borders visible on near-black */
+  --line: rgba(224, 255, 79, 0.2);
+  --line-soft: rgba(238, 245, 242, 0.14);
+  --line-strong: rgba(224, 255, 79, 0.62);
+  --surface-card: linear-gradient(180deg, #0a1a02 0%, #030c00 100%);
+  --surface-panel: linear-gradient(180deg, #0b1d04 0%, #050f01 100%);
+  --shadow-card: 0 22px 46px rgba(0, 0, 0, 0.66);
+}
