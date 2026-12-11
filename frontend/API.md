@@ -44,8 +44,8 @@ Request:
 
 ```json
 {
-  "username": "admin",
-  "password": "Admin1234"
+  "username": "admin1",
+  "password": "aDminisTa0029.."
 }
 ```
 
@@ -53,8 +53,8 @@ Response `200`:
 
 ```json
 {
-  "username": "admin",
-  "email": "admin@periferiatech.com",
+  "username": "admin1",
+  "email": "pruebasig1@example1.com",
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJST0xFX0FETUlOIiwiZXhwIjoxNzY1MDM3NDI1fQ.signature"
 }
 ```
