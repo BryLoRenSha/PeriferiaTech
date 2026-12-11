@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, productsApi } from '../api/client';
@@ -78,7 +78,11 @@ describe('ProductDetailPage', () => {
     expect(
       await screen.findByRole('heading', { name: /producto no disponible/i }),
     ).toBeInTheDocument();
-    expect(document.title).toBe('Producto no disponible — PeriferiaTech');
+    // The title is written by an effect, so it lands with the commit rather than
+    // before it: waiting is what makes the assertion see the settled value.
+    await waitFor(() =>
+      expect(document.title).toBe('Producto no disponible — PeriferiaTech'),
+    );
   });
 
   it('also treats a 403 as unavailable', async () => {
@@ -91,7 +95,9 @@ describe('ProductDetailPage', () => {
     expect(
       await screen.findByRole('heading', { name: /producto no disponible/i }),
     ).toBeInTheDocument();
-    expect(document.title).toBe('Producto no disponible — PeriferiaTech');
+    await waitFor(() =>
+      expect(document.title).toBe('Producto no disponible — PeriferiaTech'),
+    );
   });
 
   it('disables the purchase action when the product is sold out', async () => {
@@ -202,6 +208,8 @@ describe('ProductDetailPage', () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Mouse VXE Dragonfly R1' });
 
-    expect(document.title).toBe('Mouse VXE Dragonfly R1 — PeriferiaTech');
+    await waitFor(() =>
+      expect(document.title).toBe('Mouse VXE Dragonfly R1 — PeriferiaTech'),
+    );
   });
 });

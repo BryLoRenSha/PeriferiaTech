@@ -109,6 +109,8 @@ describe('CatalogPage', () => {
     renderPage();
     await screen.findByText('Mouse VXE Dragonfly R1');
 
-    expect(document.title).toBe('PeriferiaTech — Catálogo de Periféricos');
+    await waitFor(() =>
+      expect(document.title).toBe('PeriferiaTech — Catálogo de Periféricos'),
+    );
   });
 });
