@@ -106,9 +106,14 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   Negrita over a selection produced `**Sensor**` with `aria-pressed="true"`,
   focus stayed in the textarea, and clicking it again with the caret inside
   restored the plain text, so the suppressed `mousedown` keeps the selection.
-  The documented admin credentials in `API.md` (`admin@periferiatech.com` /
-  `Admin1234`) now answer `401`, so that UI pass used a client-side-only token on
-  the create route, which never calls the API.
+  The credentials documented in `API.md` (`admin@periferiatech.com` / `Admin1234`)
+  answer `401`; the owner's `admin1` account works, and a real form login
+  (`POST /api/auth/login` → `200` with `username`/`email`/`token`/`refreshToken`)
+  reached the 5-row panel and the edit form for product 1, which loaded its
+  1 238-character description and rendered 7 clean preview paragraphs. Bold over a
+  selection produced `**AJAZZ**` with `aria-pressed="true"` and a preview
+  `<strong>`, and a second click with the caret inside restored the exact original
+  text; nothing was submitted, so no product was written.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE
