@@ -9,6 +9,7 @@ import {
   type ProductCategory,
 } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
+import { DescriptionEditor } from '../../components/DescriptionEditor';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
 const MIN_IMAGES = 4;
@@ -356,24 +357,23 @@ export function AdminProductFormPage() {
 
           <div className="field field--wide">
             <label htmlFor="product-description">Descripción</label>
-            <textarea
+            <DescriptionEditor
               id="product-description"
-              ref={descriptionRef}
-              className="field__input"
               name="description"
-              rows={4}
+              value={description}
+              onChange={(next) => {
+                setDescription(next);
+                clearFieldError('description');
+              }}
+              textareaRef={descriptionRef}
+              rows={8}
               required
-              aria-invalid={fieldErrors.description ? true : undefined}
-              aria-describedby={
+              invalid={Boolean(fieldErrors.description)}
+              describedBy={
                 fieldErrors.description
                   ? 'product-description-error'
                   : undefined
               }
-              value={description}
-              onChange={(event) => {
-                setDescription(event.target.value);
-                clearFieldError('description');
-              }}
             />
             {fieldErrors.description && (
               <p id="product-description-error" className="field__error">
