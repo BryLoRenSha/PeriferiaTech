@@ -12,6 +12,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | Catalog `/` | 4-column intrinsic grid (`auto-fill, minmax(250px, 1fr)`), 300 ms debounced name search, client-side category filter, URL-synced state |
 | Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, WhatsApp CTA, unavailable and error states (`404` for a missing or inactive product, and `403` accepted for the same case) |
 | Header | Logo mark + `Periferia`/`Tech` wordmark, category select, search; sticky on desktop, static on mobile |
+| Description formatting | `src/lib/markdown.tsx` parses a five-rule subset (`**bold**`, `*italic*`, `## title`, `> note`, `- list`) into React elements, never HTML, so a description keeps its line breaks and emphasis on the detail page; catalog cards print a syntax-free excerpt from the same parser. Admin gets a toolbar (single tab stop, `aria-pressed`, arrow keys) over a plain textarea plus a live preview |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
 | Styling | Plain CSS + design tokens in `src/styles/` (no Tailwind) |
 | Login `/admin/login` | `POST /api/auth/login`, session in `localStorage` under `periferiatech.admin.session`, client-side `role` claim check, `Mostrar`/`Ocultar` password toggle, inline field errors with focus management |
@@ -25,12 +26,13 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Verification
 
-- `npx vitest run` → 12 files / 86 tests passing (session helpers, API client
+- `npx vitest run` → 14 files / 110 tests passing (session helpers, API client
   including proactive and reactive token refresh and its stale-response guard,
-  public catalog and detail, USD/WhatsApp utilities, route guard, login page,
+  public catalog and detail, the description parser and its catalog excerpt,
+  the admin description editor, USD/WhatsApp utilities, route guard, login page,
   admin list + delete, admin form validation + upload + create, document titles).
 - `npx tsc -b` → clean.
-- `npx vite build` → success (`dist/` ≈ 300 kB JS / 94 kB gzip, 25 kB CSS).
+- `npx vite build` → success (`dist/` ≈ 306 kB JS / 96 kB gzip, 27 kB CSS).
 - Phase 1 visual pass: screenshots at 1376×768 and 390×844 against
   `.impeccable/mocks/comp-1.jpg` and `ref/detalle.jpg`.
 - Phase 2 live pass (backend on `:8080`, Vite on `:5173`): login with a real
@@ -92,6 +94,21 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   login. With the refresh token expired and the access token corrupted the client
   refreshed, received `401`, cleared the session and landed on `/admin/login` with
   empty storage — the dead-session path end to end.
+- Description formatting verified live 2026-12-11 (backend on `:8080`, Vite on
+  `:5173`, headless Edge over CDP). The public detail for product 1 now renders
+  `.detail__desc` as a `div` with `white-space: pre-line` and **7 paragraphs**
+  from a 1 261-character description that used to collapse into one; no `##` or
+  `**` leaks, all 5 catalog cards print a syntax-free excerpt, and the admin
+  create form renders the toolbar (`role="toolbar"`, `focusgroup="toolbar wrap"`,
+  `aria-controls`, two labelled groups and a vertical separator) with a preview
+  that produced `H2`/`P`/`BLOCKQUOTE`/`UL` for
+  `## Especificaciones` + `**Sensor**` + `> Garantía` + `- Peso`. Clicking
+  Negrita over a selection produced `**Sensor**` with `aria-pressed="true"`,
+  focus stayed in the textarea, and clicking it again with the caret inside
+  restored the plain text, so the suppressed `mousedown` keeps the selection.
+  The documented admin credentials in `API.md` (`admin@periferiatech.com` /
+  `Admin1234`) now answer `401`, so that UI pass used a client-side-only token on
+  the create route, which never calls the API.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE
@@ -124,6 +141,8 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   `wa.me` handoff on a phone.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
   5 with real uploads from the panel; until then they show the empty tile.
+  **Resolved 2026-12-11**: all five products return 4 real images and no
+  `ejemplo.com` URL, so the empty tile is no longer reachable from the API.
 - Two client-side weaknesses the earlier empty-`200` pass exposed are still open
   and are separate, smaller items: the API client accepts a `200` with no payload
   as success, and the app has no error boundary, so a render crash blanks the page

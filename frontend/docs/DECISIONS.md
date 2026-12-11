@@ -118,6 +118,15 @@ Decision log for the PeriferiaTech frontend (`frontend/` directory).
 - **Guards unchanged**: `RequireAuth` still authenticates on `session !== null`. With refresh in place an expired access token is not a logout reason; only a `401` that survives the refresh attempt is.
 - **Trade-off**: a tab with a dead refresh token loses its session on the next call rather than on a timer, and a session persisted before this change has no `refreshToken`, so it degrades to the old "`401` means logout" behaviour until the next login. Both are preferable to a scheduled refresh loop or a hard logout on deploy.
 
+## ADR-015: Description Formatting as a Five-Rule Markdown Subset
+
+- **Status**: Accepted
+- **Context**: `Product.description` is one plain-text `TEXT` column edited in a bare `<textarea>`, and the detail page rendered the whole value inside a single `<p>` with no `white-space`, so every `\n` collapsed. The five live products ship 1 096-1 363-character descriptions with up to 16 line breaks and 6 blank lines, all shown as one run-on paragraph. The owner asked for line breaks plus bold and bigger/smaller text.
+- **Decision**: `src/lib/markdown.tsx` parses a closed five-rule subset (`**bold**`, `*italic*`, `## title`, `> note`, `- list`) plus blank-line paragraphs and renders React elements. No HTML is ever produced: an injected `<img onerror=...>` becomes visible characters because React escapes every text node. Emphasis requires a non-space character at both ends, so `2 * 3 = 6` and an unterminated `**suelto` stay literal. `.detail__desc` adds `white-space: pre-line` for the single breaks the subset keeps. The same parser exposes `descriptionToPlainText` for the catalog card, whose `line-clamp: 1` preview would otherwise print the markers.
+- **Admin surface**: `DescriptionEditor` wraps the textarea in a toolbar (`role="toolbar"`, `focusgroup="toolbar wrap"` with a roving-tabindex fallback, two labelled groups, a vertical separator, `aria-pressed` read from the caret, a suppressed `mousedown` so the textarea keeps its selection) plus a live `Vista previa`. The stored value stays plain text, so `PUT` still sends the same string field.
+- **Rejected**: a WYSIWYG/HTML editor (TipTap or Quill + DOMPurify) costs 120-200 kB and adds a stored-XSS surface on every visitor's browser to gain a bold button; and `dangerouslySetInnerHTML` with a regex "sanitizer" is a known bypass class.
+- **Trade-off**: the owner writes or clicks markdown instead of Word-style formatting, and descriptions written before this change render as plain paragraphs until someone adds `##` or `**`. Emphasis cannot span a line break, and a description has no links, tables, or images. All acceptable for a catalog that closes sales over WhatsApp.
+
 ## ADR-007: Brand Palette & Visual Reference Mockups
 
 - **Status**: Accepted
