@@ -15,7 +15,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | Description formatting | `src/lib/markdown.tsx` parses a five-rule subset (`**bold**`, `*italic*`, `## title`, `> note`, `- list`) into React elements, never HTML, so a description keeps its line breaks and emphasis on the detail page; catalog cards print a syntax-free excerpt from the same parser. Admin gets a toolbar (single tab stop, `aria-pressed`, arrow keys) over a plain textarea plus a live preview |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
 | Styling | Plain CSS + design tokens in `src/styles/` (no Tailwind) |
-| Deep theme | Opt-in second palette (`<html data-theme="deep">`) of near-black green surfaces (`#040f00`), toggled by a 36×36 moon button in **both** headers (next to `Cerrar sesión` in the admin topbar, after the category filter on the public catalog); the shipped palette stays the default, the choice persists in `localStorage` (`periferiatech:theme`) and an inline `index.html` script applies it before first paint |
+| Deep theme | Opt-in second palette (`<html data-theme="deep">`) of near-black green surfaces (`#040f00`), toggled by a 36×36 moon button in **both** headers (next to `Cerrar sesión` in the admin topbar, immediately after the search box on the public catalog); the shipped palette stays the default, the choice persists in `localStorage` (`periferiatech:theme`) and an inline `index.html` script applies it before first paint |
 | Login `/admin/login` | `POST /api/auth/login`, session in `localStorage` under `periferiatech.admin.session`, client-side `role` claim check, `Mostrar`/`Ocultar` password toggle, inline field errors with focus management |
 | Route protection | `RequireAuth` guards every `/admin/**` route except `/admin/login`; admin pages sign out and redirect on `401`/`403` read from the status code (empty body for a missing or invalid token) |
 | Silent token refresh | `src/api/client.ts` owns the bearer: refreshes when the access token has ≤ 60 s left, retries an authorized call once after a `401`, single-flight across concurrent calls, merges the refresh response (`username`/`email` arrive `null`), ignores a refresh that lands after a logout or a newer login, and clears the session only when the refresh itself fails |
@@ -144,18 +144,25 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   both states.
 - Catalog switch added the same day after the owner pointed out the control only
   existed in the panel while the preference restyled the whole site. `ThemeToggle`
-  moved out of `components/admin/` to `components/`, and the public
-  `.site-header__inner` now renders it right after the category filter. Measured
-  live at 1360×940: order `brand → select → button → search`, the toggle at 36×36
-  with its center at y=64 — the same center as the 192×50 select, the 299×50 search
-  and the brand — and `scrollWidth - clientWidth = 0`. At 390×844 it wraps to
-  `brand` / `select + toggle` / full-width search with the toggle still centered on
-  the select (y=99) and no horizontal overflow. Clicking it on the catalog set
-  `data-theme="deep"`, moved the body to `rgb(4, 15, 0)` and wrote the stored key,
-  and the admin topbar kept the same 36×36 box and pressed state. Because the
-  component is shared, its box rules became `.theme-toggle.button` (dropping
-  `button--small`, whose later `padding` was the earlier 6 px bug) so neither
-  stylesheet's order can shrink it again.
+  moved out of `components/admin/` to `components/`, and the public header renders
+  it. The owner then asked for it to sit immediately right of the search box rather
+  than between the category filter and the search, so `.site-header__inner` now
+  holds `brand → select → .site-header__tools`, and that wrapper owns the row with
+  `display: flex`, `gap: 12px` and `margin-inline-start: auto`, carrying the
+  `search` form plus the toggle; the auto margin moved from `.search` to the
+  wrapper. Measured live at 1360×940: `brand` at x=76, select 192×50 at x=421,
+  search 299×50 at x=937, toggle 36×36 at x=1248 — 12 px after the search, its
+  right edge flush with the container's inner edge (1284) — every center at y=64
+  and `scrollWidth - clientWidth = 0`. At 390×844 the wrapper wraps as a
+  `flex: 1 1 100%` row below `brand` and `select`: the search flexes to 298×50 and
+  the 36×36 toggle sits 12 px to its right, its center at y=163, with no
+  horizontal overflow; at 761×800 (the last desktop-width step before the
+  breakpoint) everything still fits one row at 210 px of search. Clicking it on the
+  catalog set `data-theme="deep"`, moved the body to `rgb(4, 15, 0)` and wrote the
+  stored key, and the admin topbar kept the same 36×36 box and pressed state.
+  Because the component is shared, its box rules became `.theme-toggle.button`
+  (dropping `button--small`, whose later `padding` was the earlier 6 px bug) so
+  neither stylesheet's order can shrink it again.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE

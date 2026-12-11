@@ -99,47 +99,48 @@ export function Header({
           </svg>
         </div>
 
-        <ThemeToggle />
-
-        <form className="search" role="search" onSubmit={handleSubmit}>
-          <label className="visually-hidden" htmlFor="catalog-search">
-            Buscar periféricos
-          </label>
-          <input
-            id="catalog-search"
-            className="search__input"
-            type="search"
-            name="search"
-            placeholder="Buscar periféricos..."
-            autoComplete="off"
-            value={value}
-            onChange={(event) => handleSearchChange(event.target.value)}
-          />
-          <svg
-            className="search__icon"
-            viewBox="0 0 20 20"
-            width="20"
-            height="20"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle
-              cx="8.5"
-              cy="8.5"
-              r="5.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
+        <div className="site-header__tools">
+          <form className="search" role="search" onSubmit={handleSubmit}>
+            <label className="visually-hidden" htmlFor="catalog-search">
+              Buscar periféricos
+            </label>
+            <input
+              id="catalog-search"
+              className="search__input"
+              type="search"
+              name="search"
+              placeholder="Buscar periféricos..."
+              autoComplete="off"
+              value={value}
+              onChange={(event) => handleSearchChange(event.target.value)}
             />
-            <path
-              d="m12.8 12.8 3.7 3.7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            />
-          </svg>
-        </form>
+            <svg
+              className="search__icon"
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="8.5"
+                cy="8.5"
+                r="5.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              />
+              <path
+                d="m12.8 12.8 3.7 3.7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+          </form>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

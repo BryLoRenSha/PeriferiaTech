@@ -74,10 +74,17 @@
   pointer-events: none;
 }
 
+/* Search box plus the theme switch, pinned to the right edge of the header. */
+.site-header__tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+}
+
 .search {
   position: relative;
   width: clamp(210px, 22vw, 300px);
-  margin-left: auto;
 }
 
 .search__input {
@@ -779,10 +786,15 @@
     width: 54px;
   }
 
-  .search {
+  .site-header__tools {
     flex: 1 1 100%;
+    margin-inline-start: 0;
+  }
+
+  .search {
+    flex: 1 1 auto;
     width: auto;
-    margin-left: 0;
+    min-inline-size: 0;
   }
 
   .detail__layout {

@@ -31,6 +31,8 @@ describe('Header', () => {
 
     expect(toggle).toBeInTheDocument();
     expect(toggle.closest('.site-header__inner')).not.toBeNull();
+    // Sits at the right edge, immediately after the search box.
+    expect(toggle.previousElementSibling).toHaveClass('search');
   });
 
   it('switches the whole site to the deep theme from the catalog', async () => {
