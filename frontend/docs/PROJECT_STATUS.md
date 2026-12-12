@@ -163,6 +163,14 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   Because the component is shared, its box rules became `.theme-toggle.button`
   (dropping `button--small`, whose later `padding` was the earlier 6 px bug) so
   neither stylesheet's order can shrink it again.
+- Purchase CTA verified live 2026-12-11 with the backend and Vite both up: the
+  product-detail anchor reads `Comprar por WhatsApp` and points at
+  `https://wa.me/593994594313?text=…` — the E.164 form for the seller's
+  `0994594313`, with the trunk zero that `wa.me` rejects already dropped — carrying
+  the product name and USD price percent-encoded in the message. Measured at
+  1360×940 and 390×844: 553 px and 346 px wide, 58 px tall, one line at both, and
+  `scrollWidth - clientWidth = 0`. The disabled fallback keeps `Comprar` (or
+  `Sin stock`), because it renders only when there is no `wa.me` link to follow.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE
@@ -182,10 +190,14 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Pending / Next Phase
 
-- Backend, owned by the API author: the refresh-token window is at 7 days
-  (`plusMillis(604800000)`), confirmed by the owner on 2026-12-11 and still not
-  re-measured here, because the backend was not running when the frontend pass
-  happened. The purge cron also needs a
+- Backend, owned by the API author: the refresh-token window is no longer the
+  60-second testing value. Measured 2026-12-11 against the running backend: login as
+  `admin1` answered `200` with a 30-minute access token, and
+  `POST /api/auth/refreshToken` still answered `200` after 65 s of wall clock,
+  returning the same `refreshToken`, so the token is neither rotated nor single-use.
+  The owner reports the window is 7 days; a 65 s probe proves it is far from 60 s but
+  cannot prove the exact length, which needs a week of waiting or a look at the
+  persisted `RefreshToken.expiryDate`. The purge cron also needs a
   production value (`0 * * * * *` is once a minute; hourly or daily is enough), and
   `${jwt.cleanup-cron}` has no default, so a deployment missing the property fails to
   start — `${JWT_CLEANUP_CRON:0 0 * * * *}` makes it overridable and safe. Optional
