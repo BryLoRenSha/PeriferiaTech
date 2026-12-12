@@ -199,7 +199,7 @@ export function ProductDetailPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Comprar
+                  Comprar por WhatsApp
                 </a>
               ) : (
                 <button className="buy-button" type="button" disabled>

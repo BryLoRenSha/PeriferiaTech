@@ -10,7 +10,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | --- | --- |
 | Stack | React 19 + TypeScript + Vite 6, React Router 7, Vitest + Testing Library |
 | Catalog `/` | 4-column intrinsic grid (`auto-fill, minmax(250px, 1fr)`), 300 ms debounced name search, client-side category filter, URL-synced state |
-| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, WhatsApp CTA, unavailable and error states (`404` for a missing or inactive product, and `403` accepted for the same case) |
+| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, `Comprar por WhatsApp` CTA, unavailable and error states (`404` for a missing or inactive product, and `403` accepted for the same case) |
 | Header | Logo mark + `Periferia`/`Tech` wordmark, category select, search; sticky on desktop, static on mobile |
 | Description formatting | `src/lib/markdown.tsx` parses a five-rule subset (`**bold**`, `*italic*`, `## title`, `> note`, `- list`) into React elements, never HTML, so a description keeps its line breaks and emphasis on the detail page; catalog cards print a syntax-free excerpt from the same parser. Admin gets a toolbar (single tab stop, `aria-pressed`, arrow keys) over a plain textarea plus a live preview |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
@@ -182,17 +182,21 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Pending / Next Phase
 
-- Backend, owned by the API author: revert the refresh-token window from the
-  60-second testing value to 7 days (`plusMillis(604800000)`) before shipping, or
-  every admin is signed out a minute after logging in. The purge cron also needs a
+- Backend, owned by the API author: the refresh-token window is at 7 days
+  (`plusMillis(604800000)`), confirmed by the owner on 2026-12-11 and still not
+  re-measured here, because the backend was not running when the frontend pass
+  happened. The purge cron also needs a
   production value (`0 * * * * *` is once a minute; hourly or daily is enough), and
   `${jwt.cleanup-cron}` has no default, so a deployment missing the property fails to
   start — `${JWT_CLEANUP_CRON:0 0 * * * *}` makes it overridable and safe. Optional
   product decisions, in order of payoff: an index on `RefreshToken.expiryDate` once
   the table grows, rotate the refresh token on every use, and make the window slide
   instead of expiring 7 days after login.
-- Set `VITE_WHATSAPP_NUMBER` in the real deployment environment and verify the
-  `wa.me` handoff on a phone.
+- `VITE_WHATSAPP_NUMBER` in the real deployment: `.env.local` already carries
+  `593994594313` (E.164 for the seller's `0994594313`, which `wa.me` rejects because
+  of the trunk zero) and the owner confirmed the handoff works from the detail page.
+  A deployment repeats the variable at build time, since Vite inlines it into the
+  bundle; it is git-ignored here on purpose.
 - Replace the placeholder `https://ejemplo.com/**` image URLs on products 1, 4 and
   5 with real uploads from the panel; until then they show the empty tile.
   **Resolved 2026-12-11**: all five products return 4 real images and no
