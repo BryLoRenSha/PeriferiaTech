@@ -190,14 +190,15 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 
 ## Pending / Next Phase
 
-- Backend, owned by the API author: the refresh-token window is no longer the
-  60-second testing value. Measured 2026-12-11 against the running backend: login as
-  `admin1` answered `200` with a 30-minute access token, and
-  `POST /api/auth/refreshToken` still answered `200` after 65 s of wall clock,
-  returning the same `refreshToken`, so the token is neither rotated nor single-use.
-  The owner reports the window is 7 days; a 65 s probe proves it is far from 60 s but
-  cannot prove the exact length, which needs a week of waiting or a look at the
-  persisted `RefreshToken.expiryDate`. The purge cron also needs a
+- Backend, owned by the API author: the refresh-token window is back to 7 days. The
+  owner used a 60-second window to test expiry and reverted it once that testing
+  finished, so the probe was run again after the revert. Measured 2026-12-11 against
+  the running backend, twice: login as `admin1` answered `200` with a 30-minute
+  access token, and `POST /api/auth/refreshToken` still answered `200` after 65 s of
+  wall clock, returning the same `refreshToken`, so the token is neither rotated nor
+  single-use. A 65 s probe proves the window is far from 60 s but cannot prove the
+  exact length, which needs a week of waiting or a look at the persisted
+  `RefreshToken.expiryDate`. The purge cron also needs a
   production value (`0 * * * * *` is once a minute; hourly or daily is enough), and
   `${jwt.cleanup-cron}` has no default, so a deployment missing the property fails to
   start — `${JWT_CLEANUP_CRON:0 0 * * * *}` makes it overridable and safe. Optional
