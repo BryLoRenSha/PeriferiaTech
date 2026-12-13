@@ -23,3 +23,5 @@ npm-debug.log*
 # Tool caches
 .atl/*.cache.json
 .vite
+# Internal ODD task logs stay local; they record test accounts and live measurements
+odd/tasks/
