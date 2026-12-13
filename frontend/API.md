@@ -45,7 +45,7 @@ Request:
 ```json
 {
   "username": "admin1",
-  "password": "aDminisTa0029.."
+  "password": "<admin password>"
 }
 ```
 
