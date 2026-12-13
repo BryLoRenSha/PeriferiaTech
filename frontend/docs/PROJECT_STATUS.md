@@ -10,7 +10,7 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
 | --- | --- |
 | Stack | React 19 + TypeScript + Vite 6, React Router 7, Vitest + Testing Library |
 | Catalog `/` | 4-column intrinsic grid (`auto-fill, minmax(250px, 1fr)`), 300 ms debounced name search, client-side category filter, URL-synced state |
-| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, `Comprar por WhatsApp` CTA, unavailable and error states (`404` for a missing or inactive product, and `403` accepted for the same case) |
+| Product detail `/productos/:id` | Thumbnail rail (hidden for single-image products), main gallery with a `2×` pointer-following hover zoom, USD price, stock, `Comprar` CTA with a caption naming the WhatsApp redirect, unavailable and error states (`404` for a missing or inactive product, and `403` accepted for the same case) |
 | Header | Logo mark + `Periferia`/`Tech` wordmark, category select, search; sticky on desktop, static on mobile |
 | Description formatting | `src/lib/markdown.tsx` parses a five-rule subset (`**bold**`, `*italic*`, `## title`, `> note`, `- list`) into React elements, never HTML, so a description keeps its line breaks and emphasis on the detail page; catalog cards print a syntax-free excerpt from the same parser. Admin gets a toolbar (single tab stop, `aria-pressed`, arrow keys) over a plain textarea plus a live preview |
 | Sold out (`quantity === 0`) | Grayscale image, muted price/CTA, `Agotado` badge on card; disabled `Sin stock` action on detail |
@@ -171,6 +171,18 @@ plus the admin login and product panel (Phase 2), all inside `frontend/` on the
   1360×940 and 390×844: 553 px and 346 px wide, 58 px tall, one line at both, and
   `scrollWidth - clientWidth = 0`. The disabled fallback keeps `Comprar` (or
   `Sin stock`), because it renders only when there is no `wa.me` link to follow.
+- Purchase CTA relabelled 2026-12-13: the anchor now reads `Comprar`, and a
+  caption directly under it — `Te redirigimos a un chat de WhatsApp para
+  coordinar la compra.` — tells the visitor where the click leads before they
+  commit to it. The caption runs at 13 px in `--ink-muted`, which measures 7.16:1
+  on the shipped `#00272b` body and 8.84:1 on the deep `#040f00` body (WCAG AA
+  asks 4.5:1 at that size), and it is wired to the anchor through
+  `aria-describedby="buy-note"`. Measured 2026-12-13 over CDP at 390×844 and
+  1360×940 in both palettes: two centred lines of 38 px on mobile and one line of
+  19 px on desktop, always the same 346 px / 553 px width as the button it sits
+  under, `scrollWidth - clientWidth = 0` for the label and no horizontal page
+  overflow. The sold-out fallback is unchanged: disabled `Sin stock`, no caption,
+  because there is no redirect to announce.
 - Scheduled purge verified the same day: `RefreshTokenCleanupTask` runs
   `@Scheduled(cron = "${jwt.cleanup-cron}")` (currently `0 * * * * *`, once a
   minute, for testing) and issues one bulk `DELETE FROM RefreshToken WHERE

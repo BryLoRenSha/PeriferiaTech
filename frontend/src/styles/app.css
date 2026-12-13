@@ -745,6 +745,24 @@
   transform: none;
 }
 
+.buy {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+/*
+ * Caption under the WhatsApp CTA. `--ink-muted` (not `--ink-faint`) keeps the
+ * small text at 7.3:1 on `--gunmetal-900` and 9.1:1 on the deep palette, so it
+ * stays legible while reading clearly quieter than the product copy.
+ */
+.buy__note {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .detail__hint {
   font-size: 13px;
   color: var(--ink-faint);

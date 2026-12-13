@@ -193,14 +193,20 @@ export function ProductDetailPage() {
               </p>
 
               {whatsappUrl ? (
-                <a
-                  className="buy-button"
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Comprar por WhatsApp
-                </a>
+                <div className="buy">
+                  <a
+                    className="buy-button"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-describedby="buy-note"
+                  >
+                    Comprar
+                  </a>
+                  <p className="buy__note" id="buy-note">
+                    Te redirigimos a un chat de WhatsApp para coordinar la compra.
+                  </p>
+                </div>
               ) : (
                 <button className="buy-button" type="button" disabled>
                   {soldOut ? 'Sin stock' : 'Comprar'}

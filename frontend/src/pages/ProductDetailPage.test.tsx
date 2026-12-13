@@ -164,10 +164,14 @@ describe('ProductDetailPage', () => {
       </MemoryRouter>,
     );
 
-    const link = await screen.findByRole('link', {
-      name: 'Comprar por WhatsApp',
-    });
+    const link = await screen.findByRole('link', { name: 'Comprar' });
     expect(link.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/573001234567\?text=/);
+    expect(link.getAttribute('aria-describedby')).toBe('buy-note');
+    expect(
+      screen.getByText(
+        'Te redirigimos a un chat de WhatsApp para coordinar la compra.',
+      ),
+    ).toBeTruthy();
     expect(decodeURIComponent(link.getAttribute('href') ?? '')).toContain(
       'me interesa el producto "Mouse VXE Dragonfly R1"',
     );
