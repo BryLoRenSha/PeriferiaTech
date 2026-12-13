@@ -31,3 +31,19 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment files (secrets never leave the machine) ###
+.env
+.env.local
+.env.*.local
+!.env.example
+
+### Local agent tooling (machine-specific, never shared) ###
+.gemini/
+.atl/
+
+### Stray copy of frontend/API.md kept locally; it still carries old credentials ###
+/API.md
+
+### Logs ###
+*.log
