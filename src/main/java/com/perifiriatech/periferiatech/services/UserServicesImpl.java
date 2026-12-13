@@ -3,6 +3,7 @@ package com.perifiriatech.periferiatech.services;
 import com.perifiriatech.periferiatech.dto.*;
 import com.perifiriatech.periferiatech.models.Role;
 import com.perifiriatech.periferiatech.models.User;
+import com.perifiriatech.periferiatech.repositories.RefreshTokenRepository;
 import com.perifiriatech.periferiatech.repositories.UserRepository;
 import com.perifiriatech.periferiatech.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,8 @@ public class UserServicesImpl implements UserServices {
     private UserRepository userRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
 
     @Override
     public List<User> findByName(String name) {
@@ -73,6 +76,7 @@ public class UserServicesImpl implements UserServices {
 
     @Override
     public void deleteById(Long id) {
+        refreshTokenRepository.deleteByUserInfoId(id);
         userRepository.deleteById(id);
     }
 
