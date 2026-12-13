@@ -42,10 +42,8 @@ public class AuthServiceImpl implements AuthService{
         user.setPassword(passwordEncoder.encode(createUserRequestDto.getPassword()));
         user.setActive(true);
 
-        if(createUserRequestDto.getRole().equals(Role.ROLE_ADMIN)){
-            user.setRole(Role.ROLE_ADMIN);
-        }
-
+        // Self signup is public, so it must never honor the requested role.
+        // Admins are created only through the admin-protected POST /api/users.
         User savedUser = userRepository.save(user);
         return UserResponseDto.builder()
                 .username(savedUser.getUsername())
