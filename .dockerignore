@@ -1,0 +1,8 @@
+# Keep the build context to what the image actually needs: pom.xml and src/.
+target/
+.git/
+.idea/
+frontend/
+.atl/
+.gemini/
+.impeccable/
